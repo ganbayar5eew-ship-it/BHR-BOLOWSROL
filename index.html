@@ -1,0 +1,324 @@
+   <!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Баянхонгор Боловсролын Газар | Цахим платформ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; }
+        .glass-nav { background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0; }
+        .nav-btn { transition: all 0.2s; border-radius: 40px; font-weight: 600; font-size: 14px; padding: 8px 20px; cursor: pointer; color: #334155; background: transparent; }
+        .nav-btn.active { background: #1e3a8a; color: white; box-shadow: 0 4px 12px rgba(30,58,138,0.25); }
+        .nav-btn:not(.active):hover { background: #eef2ff; color: #1e3a8a; }
+        .animate-fade { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-banner {
+            position: relative;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+        }
+        .hero-overlay {
+            background: linear-gradient(105deg, rgba(2,20,48,0.8) 0%, rgba(2,38,78,0.6) 50%, rgba(0,0,0,0.3) 100%);
+        }
+        .brand-logo {
+            background: linear-gradient(145deg, #0f2b5e 0%, #1e3a8a 100%);
+            box-shadow: 0 10px 18px -6px rgba(30,58,138,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+            border-radius: 18px;
+        }
+        .brand-logo span {
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FFD966, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .brand-title {
+            font-size: 1rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0f2b5e, #1e3a8a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.2px;
+        }
+        .brand-sub {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #b45309, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+    <script>
+        (function() {
+            // Автоматаар нэвтрэх хэсгийг идэвхгүй болгов
+            window.__currentUser = null;
+            localStorage.removeItem("bayan_user");
+        })();
+    </script>
+</head>
+<body>
+
+    <div id="loginOverlay" class="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/90 backdrop-blur-sm" style="display: flex;">
+        <div class="absolute w-96 h-96 bg-blue-600/20 rounded-full blur-3xl top-10 left-10"></div>
+        <div class="absolute w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl bottom-10 right-10"></div>
+        <div class="bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-2xl w-[90%] max-w-md border border-white/30 animate-fade z-10">
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 mx-auto bg-gradient-to-br from-blue-800 to-indigo-700 text-white rounded-2xl flex items-center justify-center mb-4 shadow-xl text-4xl">🎓</div>
+                <h2 class="text-2xl font-extrabold text-blue-950">Нэгдсэн системд нэвтрэх</h2>
+                <p class="text-slate-500 text-sm mt-1">Үргэлжлүүлэхийн тулд мэдээллээ оруулна уу</p>
+            </div>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">1. Овог нэр <span class="text-red-500">*</span></label>
+                    <input type="text" id="loginName" onkeydown="if(event.key==='Enter') document.getElementById('loginOrg').focus()" placeholder="Жишээ: Бат овогтой Болд" class="w-full p-3 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-800 focus:ring-2 focus:ring-blue-100 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">2. Байгууллага <span class="text-red-500">*</span></label>
+                    <input type="text" id="loginOrg" onkeydown="if(event.key==='Enter') document.getElementById('loginPos').focus()" placeholder="Жишээ: Номгон ахлах сургууль" class="w-full p-3 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-800 focus:ring-2 focus:ring-blue-100 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">3. Албан тушаал <span class="text-red-500">*</span></label>
+                    <select id="loginPos" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full p-3 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-800 bg-white">
+                        <option value="">-- Сонгох --</option>
+                        <option value="Багш">👩‍🏫 Багш</option>
+                        <option value="Сурагч">📖 Сурагч</option>
+                        <option value="Эцэг эх">👨‍👩‍👧 Эцэг эх</option>
+                        <option value="Харгалзан дэмжигч">🤝 Харгалзан дэмжигч</option>
+                        <option value="Удирдлага">🏅 Удирдлага</option>
+                    </select>
+                </div>
+                <button onclick="handleLogin()" class="bg-gradient-to-r from-blue-800 to-blue-600 hover:shadow-xl text-white w-full py-3.5 rounded-xl mt-2 font-bold text-sm tracking-wide transition-all">🚀 Нэвтрэх</button>
+            </div>
+        </div>
+    </div>
+
+    <header id="mainHeader" class="sticky top-0 z-50 glass-nav px-6 py-3 hidden">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('tab1')">
+                <div class="brand-logo w-12 h-12 flex items-center justify-center">
+                    <span>БХ</span>
+                </div>
+                <div class="leading-tight">
+                    <span class="brand-title text-base md:text-lg block">БАЯНХОНГОР БОЛОВСРОЛЫН ГАЗАР</span>
+                    <span class="brand-sub text-[11px] md:text-[12px] font-black uppercase tracking-wider block">НЭГДСЭН ЦАХИМ ПЛАТФОРМ</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden sm:block">
+                    <span id="userDisplay" class="block text-sm font-bold text-slate-700">-</span>
+                    <span id="userMetaDisplay" class="block text-[11px] text-slate-400">-</span>
+                </div>
+                <button onclick="handleLogout()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-4 py-2 rounded-full transition">🚪 Гарах</button>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-3 flex gap-1 overflow-x-auto scrollbar-none pb-1">
+            <button onclick="navigateTo('tab1')" id="nav-tab1" class="nav-btn active whitespace-nowrap">📂 Танилцуулга</button>
+            <button onclick="navigateTo('tab2')" id="nav-tab2" class="nav-btn whitespace-nowrap">📂 Зөвлөмж</button>
+            <button onclick="navigateTo('tab3')" id="nav-tab3" class="nav-btn whitespace-nowrap">📂 Холбоосууд</button>
+            <button onclick="navigateTo('tab4')" id="nav-tab4" class="nav-btn whitespace-nowrap">📂 Цахим хичээл</button>
+            <button onclick="navigateTo('tab5')" id="nav-tab5" class="nav-btn whitespace-nowrap">📂 Арга зүй</button>
+            <button onclick="navigateTo('profile')" id="nav-profile" class="nav-btn whitespace-nowrap">👤 Миний бүртгэл</button>
+        </div>
+    </header>
+
+    <main id="mainContent" class="max-w-7xl mx-auto px-4 py-6 pb-24 hidden">
+        <div class="hero-banner w-full mb-10">
+            <div class="relative min-h-[340px] md:min-h-[380px] w-full">
+                <img src="https://scontent.fuln6-1.fna.fbcdn.net/v/t39.30808-6/610962025_1307785411368573_3515049440574075494_n.jpg?stp=dst-jpg_tt6&cstp=mx3089x1356&ctp=s3089x1356&_nc_cat=106&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=U4iONlAymiAQ7kNvwHjb8SB&_nc_oc=AdoDzkO7PAKAICfEQMUPEpHOhy10w4SWHbXDzAg0sICuLekH0kxzMqtdnplSqcUYujY&_nc_zt=23&_nc_ht=scontent.fuln6-1.fna&_nc_gid=pJAOLH0EHHjpQEDGQOdu3A&_nc_ss=7b2a8&oh=00_Af8U16o3sMe5C9YYJrOJoGmducbohBTtbkXoRbJ8L12Ydg&oe=6A2D4927" 
+                     alt="Баянхонгор Боловсролын Газар" class="absolute inset-0 w-full h-full object-cover object-center">
+                <div class="hero-overlay absolute inset-0"></div>
+                <div class="relative z-10 flex flex-col justify-center h-full max-w-2xl p-8 md:p-12 text-white">
+                    <span class="bg-amber-400 text-blue-950 text-[11px] font-black px-3 py-1 rounded-full inline-block w-fit mb-3">🏆 АЛБАН ЁСНЫ ПЛАТФОРМ</span>
+                    <h1 class="text-4xl md:text-5xl font-black leading-tight drop-shadow-lg" id="welcomeUser">Сайн байна уу!</h1>
+                    <p class="text-white/95 font-medium mt-3 text-base md:text-lg max-w-xl drop-shadow">Багш, сурагч, эцэг эх, асран хамгаалагч, харгалзан дэмжигч бүхний нэгдсэн платформ.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="loadingIndicator" class="text-center py-12 hidden">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-950 border-t-transparent mb-2"></div>
+            <p class="text-slate-500">Google Sheet-с мэдээлэл татаж байна...</p>
+        </div>
+
+        <div id="tab1-page" class="page-content hidden animate-fade"></div>
+        <div id="tab2-page" class="page-content hidden animate-fade"></div>
+        <div id="tab3-page" class="page-content hidden animate-fade"></div>
+        <div id="tab4-page" class="page-content hidden animate-fade"></div>
+        <div id="tab5-page" class="page-content hidden animate-fade"></div>
+
+        <div id="profile-page" class="page-content hidden animate-fade">
+            <div class="bg-white rounded-2xl shadow-md p-6 border">
+                <h2 class="text-xl font-black text-blue-950 mb-2">👤 Миний бүртгэл</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                    <div class="bg-slate-50 p-4 rounded-xl"><p class="text-xs text-slate-400">Овог Нэр</p><p class="font-bold" id="dashName">-</p></div>
+                    <div class="bg-slate-50 p-4 rounded-xl"><p class="text-xs text-slate-400">Байгууллага</p><p class="font-bold" id="dashOrg">-</p></div>
+                    <div class="bg-slate-50 p-4 rounded-xl"><p class="text-xs text-slate-400">Албан тушаал</p><p class="font-bold" id="dashPos">-</p></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const SPREADSHEET_ID = "1phjxJ4VuTdR43rqfKx58TETuN0ADKhosSvCGm62L6G4";
+        const SHEET_TABS = {
+            tab1: "Танилцуулга",
+            tab2: "Зөвлөмж",
+            tab3: "Холбоосууд",
+            tab4: "Цахим хичээл",
+            tab5: "Арга зүй"
+        };
+        let appData = { tab1: [], tab2: [], tab3: [], tab4: [], tab5: [] };
+        let autoRefreshInterval;
+
+        function parseCSV(csvText) {
+            const rows = [];
+            let current = [], field = "", inside = false;
+            for (let i = 0; i < csvText.length; i++) {
+                const ch = csvText[i], next = csvText[i+1];
+                if (ch === '"') {
+                    if (inside && next === '"') { field += '"'; i++; }
+                    else inside = !inside;
+                } else if (ch === ',' && !inside) {
+                    current.push(field.trim()); field = "";
+                } else if ((ch === '\r' || ch === '\n') && !inside) {
+                    if (ch === '\r' && next === '\n') i++;
+                    current.push(field.trim());
+                    if (current.some(v => v !== "")) rows.push(current);
+                    current = []; field = "";
+                } else field += ch;
+            }
+            if (field !== "" || current.length) { current.push(field.trim()); if (current.some(v=>v!=="")) rows.push(current); }
+            if (rows.length === 0) return { headers: [], data: [] };
+            const headers = rows[0];
+            const data = rows.slice(1).map(row => {
+                let obj = {};
+                headers.forEach((h, idx) => obj[h] = row[idx] || "");
+                return obj;
+            });
+            return { headers, data };
+        }
+
+        async function fetchSheet(sheetName) {
+            try {
+                const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`;
+                const resp = await fetch(url);
+                if (!resp.ok) throw new Error("Холболтын алдаа");
+                const text = await resp.text();
+                return parseCSV(text);
+            } catch(e) {
+                console.error(sheetName, e);
+                return { headers: [], data: [] };
+            }
+        }
+
+        async function loadAll() {
+            const loader = document.getElementById("loadingIndicator");
+            if (loader) loader.classList.remove("hidden");
+            const [d1,d2,d3,d4,d5] = await Promise.all([
+                fetchSheet(SHEET_TABS.tab1), fetchSheet(SHEET_TABS.tab2),
+                fetchSheet(SHEET_TABS.tab3), fetchSheet(SHEET_TABS.tab4), fetchSheet(SHEET_TABS.tab5)
+            ]);
+            appData = { tab1: d1, tab2: d2, tab3: d3, tab4: d4, tab5: d5 };
+            if (loader) loader.classList.add("hidden");
+            renderAllTables();
+        }
+
+        function renderTable(sheetResult, title) {
+            if (!sheetResult.data || sheetResult.data.length === 0) 
+                return `<div class="bg-white rounded-xl shadow p-8 text-center text-slate-400">📭 "${title}" хэсэгт мэдээлэл байхгүй байна.</div>`;
+            const headers = sheetResult.headers;
+            const rows = sheetResult.data;
+            return `<div class="bg-white rounded-xl shadow-md overflow-hidden"><div class="bg-slate-50 px-5 py-3 border-b"><h2 class="font-bold text-blue-900">📋 ${title}</h2></div>
+            <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-100">${headers.map(h => `<th class="p-3 text-left font-bold text-slate-700">${h}</th>`).join('')}</thead><tbody>
+            ${rows.map(row => `<tr>${headers.map(h => {
+                let val = row[h] || "";
+                if (val.startsWith("http://") || val.startsWith("https://")) 
+                    return `<td class="p-3 border-t"><a href="${val}" target="_blank" class="text-blue-600 bg-blue-50 px-2 py-1 rounded-full text-xs font-semibold hover:underline">🔗 Нээх</a></td>`;
+                return `<td class="p-3 border-t">${val}</td>`;
+            }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+        }
+
+        function renderAllTables() {
+            document.getElementById("tab1-page").innerHTML = renderTable(appData.tab1, SHEET_TABS.tab1);
+            document.getElementById("tab2-page").innerHTML = renderTable(appData.tab2, SHEET_TABS.tab2);
+            document.getElementById("tab3-page").innerHTML = renderTable(appData.tab3, SHEET_TABS.tab3);
+            document.getElementById("tab4-page").innerHTML = renderTable(appData.tab4, SHEET_TABS.tab4);
+            document.getElementById("tab5-page").innerHTML = renderTable(appData.tab5, SHEET_TABS.tab5);
+        }
+
+        function startAutoRefresh() {
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            autoRefreshInterval = setInterval(() => {
+                if (window.__currentUser && document.getElementById("mainContent") && !document.getElementById("mainContent").classList.contains("hidden")) {
+                    loadAll();
+                }
+            }, 30000);
+        }
+
+        function handleLogin() {
+            const name = document.getElementById("loginName").value.trim();
+            const org = document.getElementById("loginOrg").value.trim();
+            const pos = document.getElementById("loginPos").value.trim();
+            
+            if (!name || !org || !pos) { 
+                alert("Анхаар! Та нэвтрэхийн тулд:\n1. Овог нэр\n2. Байгууллага\n3. Албан тушаал\nгэсэн мэдээллүүдийг яг бүрэн бөглөх шаардлагатай."); 
+                return; 
+            }
+            
+            window.__currentUser = { name, org, pos };
+            localStorage.setItem("bayan_user", JSON.stringify(window.__currentUser));
+            
+            document.getElementById("loginOverlay").style.display = "none";
+            document.getElementById("mainHeader").classList.remove("hidden");
+            document.getElementById("mainContent").classList.remove("hidden");
+            
+            updateUserUI();
+            loadAll();
+            navigateTo('tab1'); // Нэвтэрмэгц эхний цэсийг шууд нээж харуулна
+            startAutoRefresh();
+        }
+
+        function handleLogout() { 
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            localStorage.removeItem("bayan_user"); 
+            location.reload(); 
+        }
+        
+        function updateUserUI() {
+            if(!window.__currentUser) return;
+            document.getElementById("userDisplay").innerText = window.__currentUser.name;
+            document.getElementById("userMetaDisplay").innerText = `${window.__currentUser.org} | ${window.__currentUser.pos}`;
+            document.getElementById("welcomeUser").innerHTML = `Сайн байна уу, ${window.__currentUser.name}!`;
+            document.getElementById("dashName").innerText = window.__currentUser.name;
+            document.getElementById("dashOrg").innerText = window.__currentUser.org;
+            document.getElementById("dashPos").innerText = window.__currentUser.pos;
+        }
+        
+        function navigateTo(pageId) {
+            if(!window.__currentUser) return;
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById(`${pageId}-page`);
+            if(target) target.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+            const navBtn = document.getElementById(`nav-${pageId}`);
+            if(navBtn) navBtn.classList.add('active');
+        }
+        
+        window.addEventListener("DOMContentLoaded", () => {
+            // Хуудсыг нээхэд шууд нэвтрэх хэсгийг харуулж, бусад хэсгийг нууна
+            document.getElementById("loginOverlay").style.display = "flex";
+            document.getElementById("mainHeader").classList.add("hidden");
+            document.getElementById("mainContent").classList.add("hidden");
+        });
+    </script>
+</body>
+</html> 
