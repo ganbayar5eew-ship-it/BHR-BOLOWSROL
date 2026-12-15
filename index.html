@@ -1,4 +1,4 @@
-   <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="mn">
 <head>
     <meta charset="UTF-8">
@@ -19,23 +19,13 @@
             position: relative;
             border-radius: 28px;
             overflow: hidden;
+            background: linear-gradient(135deg, #0f2b5e 0%, #1e3a8a 60%, #1d4ed8 100%);
             box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
-        }
-        .hero-overlay {
-            background: linear-gradient(105deg, rgba(2,20,48,0.8) 0%, rgba(2,38,78,0.6) 50%, rgba(0,0,0,0.3) 100%);
         }
         .brand-logo {
             background: linear-gradient(145deg, #0f2b5e 0%, #1e3a8a 100%);
-            box-shadow: 0 10px 18px -6px rgba(30,58,138,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
-            border-radius: 18px;
-        }
-        .brand-logo span {
-            font-size: 28px;
-            font-weight: 900;
-            background: linear-gradient(135deg, #FFD966, #FFB347);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            box-shadow: 0 8px 16px -6px rgba(30,58,138,0.35);
+            border-radius: 16px;
         }
         .brand-title {
             font-size: 1rem;
@@ -59,7 +49,6 @@
     </style>
     <script>
         (function() {
-            // Автоматаар нэвтрэх хэсгийг идэвхгүй болгов
             window.__currentUser = null;
             localStorage.removeItem("bayan_user");
         })();
@@ -67,16 +56,20 @@
 </head>
 <body>
 
-    <div id="loginOverlay" class="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/90 backdrop-blur-sm" style="display: flex;">
+    <!-- Хэрэглэгч болон Админ гаднаас шууд нэвтрэх цонх -->
+    <div id="loginOverlay" class="fixed inset-0 z-[99990] flex items-center justify-center bg-slate-900/90 backdrop-blur-sm" style="display: flex;">
         <div class="absolute w-96 h-96 bg-blue-600/20 rounded-full blur-3xl top-10 left-10"></div>
         <div class="absolute w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl bottom-10 right-10"></div>
         <div class="bg-white/95 backdrop-blur-md p-8 rounded-3xl shadow-2xl w-[90%] max-w-md border border-white/30 animate-fade z-10">
             <div class="text-center mb-6">
-                <div class="w-20 h-20 mx-auto bg-gradient-to-br from-blue-800 to-indigo-700 text-white rounded-2xl flex items-center justify-center mb-4 shadow-xl text-4xl">🎓</div>
+                <div class="w-24 h-24 mx-auto bg-white rounded-full flex items-center justify-center mb-4 shadow-xl border-2 border-blue-100 overflow-hidden p-1">
+                    <img id="loginLogoImg" src="logo.jpg" onerror="this.classList.add('hidden'); document.getElementById('loginLogoFallback').classList.remove('hidden');" alt="Лого" class="w-full h-full object-contain rounded-full">
+                    <span id="loginLogoFallback" class="hidden text-4xl">🎓</span>
+                </div>
                 <h2 class="text-2xl font-extrabold text-blue-950">Нэгдсэн системд нэвтрэх</h2>
-                <p class="text-slate-500 text-sm mt-1">Үргэлжлүүлэхийн тулд мэдээллээ оруулна уу</p>
+                <p class="text-slate-500 text-sm mt-1">Баянхонгор Боловсролын Газар</p>
             </div>
-            <div class="space-y-5">
+            <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-1">1. Овог нэр <span class="text-red-500">*</span></label>
                     <input type="text" id="loginName" onkeydown="if(event.key==='Enter') document.getElementById('loginOrg').focus()" placeholder="Жишээ: Бат овогтой Болд" class="w-full p-3 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-800 focus:ring-2 focus:ring-blue-100 transition">
@@ -96,60 +89,102 @@
                         <option value="Удирдлага">🏅 Удирдлага</option>
                     </select>
                 </div>
-                <button onclick="handleLogin()" class="bg-gradient-to-r from-blue-800 to-blue-600 hover:shadow-xl text-white w-full py-3.5 rounded-xl mt-2 font-bold text-sm tracking-wide transition-all">🚀 Нэвтрэх</button>
+                <button onclick="handleLogin()" class="bg-gradient-to-r from-blue-800 to-blue-600 hover:shadow-xl text-white w-full py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all">🚀 Нэвтрэх</button>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-slate-400 text-xs font-semibold">эсвэл</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <button onclick="openAdminAccess()" class="w-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2">
+                    🔐 Админаар шууд нэвтрэх
+                </button>
             </div>
         </div>
+    </div>
+
+    <!-- Админ нууц үг оруулах Modal -->
+    <div id="adminLoginModal" class="fixed inset-0 z-[99999] hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl p-7 w-[90%] max-w-sm animate-fade border">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-blue-950 flex items-center gap-2">🔐 Админ эрхээр нэвтрэх</h3>
+                <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Нүүр зураг, лого солих, зарлал, мэдээлэл оруулах болон нэвтэрсэн хүмүүсийг харахын тулд нууц үгээ хийнэ үү.</p>
+            <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') verifyAdminLogin()" placeholder="Админ нууц үг..." class="w-full p-3 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-800 mb-3">
+            <p id="adminLoginError" class="text-xs text-rose-600 font-semibold mb-3 hidden"></p>
+            <button id="adminLoginSubmitBtn" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 rounded-xl text-sm transition">Нэвтрэх</button>
+        </div>
+    </div>
+
+    <!-- Зураг томруулж харах Modal -->
+    <div id="imagePreviewModal" onclick="this.classList.add('hidden'); this.classList.remove('flex')" class="fixed inset-0 z-[99999] hidden items-center justify-center bg-black/85 p-4 cursor-pointer">
+        <img id="modalFullImage" src="" alt="Томруулсан зураг" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl">
     </div>
 
     <header id="mainHeader" class="sticky top-0 z-50 glass-nav px-6 py-3 hidden">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('tab1')">
-                <div class="brand-logo w-12 h-12 flex items-center justify-center">
-                    <span>БХ</span>
+                <div class="brand-logo w-14 h-14 bg-white p-0.5 flex items-center justify-center overflow-hidden border border-slate-200">
+                    <img id="headerLogoImg" src="logo.jpg" onerror="this.classList.add('hidden'); document.getElementById('headerLogoFallback').classList.remove('hidden');" alt="Лого" class="w-full h-full object-contain rounded-xl bg-white">
+                    <span id="headerLogoFallback" class="hidden text-xl font-black text-amber-300">БХ</span>
                 </div>
                 <div class="leading-tight">
                     <span class="brand-title text-base md:text-lg block">БАЯНХОНГОР БОЛОВСРОЛЫН ГАЗАР</span>
                     <span class="brand-sub text-[11px] md:text-[12px] font-black uppercase tracking-wider block">НЭГДСЭН ЦАХИМ ПЛАТФОРМ</span>
                 </div>
             </div>
-            <div class="flex items-center gap-4">
-                <div class="text-right hidden sm:block">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="text-right hidden sm:block mr-1">
                     <span id="userDisplay" class="block text-sm font-bold text-slate-700">-</span>
                     <span id="userMetaDisplay" class="block text-[11px] text-slate-400">-</span>
                 </div>
+                <button id="headerLoginsBtn" onclick="openLoginsWindow()" class="hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold px-3.5 py-2 rounded-full transition">👥 Хэн нэвтэрсэн</button>
+                <button id="headerAdminBtn" onclick="openAdminAccess()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold px-4 py-2 rounded-full transition">🔐 Админ</button>
                 <button onclick="handleLogout()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-4 py-2 rounded-full transition">🚪 Гарах</button>
             </div>
         </div>
         <div class="max-w-7xl mx-auto mt-3 flex gap-1 overflow-x-auto scrollbar-none pb-1">
             <button onclick="navigateTo('tab1')" id="nav-tab1" class="nav-btn active whitespace-nowrap">📂 Танилцуулга</button>
+            <button onclick="navigateTo('announcements')" id="nav-announcements" class="nav-btn whitespace-nowrap">📢 Зарлал</button>
             <button onclick="navigateTo('tab2')" id="nav-tab2" class="nav-btn whitespace-nowrap">📂 Зөвлөмж</button>
             <button onclick="navigateTo('tab3')" id="nav-tab3" class="nav-btn whitespace-nowrap">📂 Холбоосууд</button>
             <button onclick="navigateTo('tab4')" id="nav-tab4" class="nav-btn whitespace-nowrap">📂 Цахим хичээл</button>
             <button onclick="navigateTo('tab5')" id="nav-tab5" class="nav-btn whitespace-nowrap">📂 Арга зүй</button>
             <button onclick="navigateTo('profile')" id="nav-profile" class="nav-btn whitespace-nowrap">👤 Миний бүртгэл</button>
+            <button onclick="openAdminAccess()" id="nav-admin" class="nav-btn whitespace-nowrap hidden bg-amber-50 text-amber-900">⚙️ Админ самбар</button>
         </div>
     </header>
 
     <main id="mainContent" class="max-w-7xl mx-auto px-4 py-6 pb-24 hidden">
-        <div class="hero-banner w-full mb-10">
-            <div class="relative min-h-[340px] md:min-h-[380px] w-full">
-                <img src="https://scontent.fuln6-1.fna.fbcdn.net/v/t39.30808-6/610962025_1307785411368573_3515049440574075494_n.jpg?stp=dst-jpg_tt6&cstp=mx3089x1356&ctp=s3089x1356&_nc_cat=106&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=U4iONlAymiAQ7kNvwHjb8SB&_nc_oc=AdoDzkO7PAKAICfEQMUPEpHOhy10w4SWHbXDzAg0sICuLekH0kxzMqtdnplSqcUYujY&_nc_zt=23&_nc_ht=scontent.fuln6-1.fna&_nc_gid=pJAOLH0EHHjpQEDGQOdu3A&_nc_ss=7b2a8&oh=00_Af8U16o3sMe5C9YYJrOJoGmducbohBTtbkXoRbJ8L12Ydg&oe=6A2D4927" 
-                     alt="Баянхонгор Боловсролын Газар" class="absolute inset-0 w-full h-full object-cover object-center">
-                <div class="hero-overlay absolute inset-0"></div>
-                <div class="relative z-10 flex flex-col justify-center h-full max-w-2xl p-8 md:p-12 text-white">
-                    <span class="bg-amber-400 text-blue-950 text-[11px] font-black px-3 py-1 rounded-full inline-block w-fit mb-3">🏆 АЛБАН ЁСНЫ ПЛАТФОРМ</span>
-                    <h1 class="text-4xl md:text-5xl font-black leading-tight drop-shadow-lg" id="welcomeUser">Сайн байна уу!</h1>
-                    <p class="text-white/95 font-medium mt-3 text-base md:text-lg max-w-xl drop-shadow">Багш, сурагч, эцэг эх, асран хамгаалагч, харгалзан дэмжигч бүхний нэгдсэн платформ.</p>
+        <!-- Сайтын нүүр зураг (Зураг бүтэн харагдах цэвэрхэн баннер + доод мэндчилгээний мөр) -->
+        <div class="hero-banner w-full mb-8">
+            <div class="relative w-full bg-sky-100">
+                <img id="heroCoverImg"
+                     src="cover.jpg"
+                     onerror="this.style.display='none'"
+                     alt="Баянхонгор Боловсролын Газар" class="w-full h-auto max-h-[460px] object-cover object-center block">
+            </div>
+            <div class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-900 px-6 md:px-10 py-5 text-white flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="bg-amber-400 text-blue-950 text-[10px] font-black px-2.5 py-0.5 rounded-full inline-block mb-1.5">🏆 АЛБАН ЁСНЫ ЦАХИМ ПЛАТФОРМ</span>
+                    <h1 class="text-2xl md:text-3xl font-black leading-tight" id="welcomeUser">Сайн байна уу!</h1>
+                    <p class="text-blue-100 text-xs md:text-sm mt-1">Багш, сурагч, эцэг эх, асран хамгаалагч, харгалзан дэмжигч бүхний нэгдсэн платформ.</p>
                 </div>
             </div>
         </div>
 
+        <!-- Шуурхай зарлалын хэсэг -->
+        <div id="announcementBanner" class="mb-8 hidden"></div>
+
         <div id="loadingIndicator" class="text-center py-12 hidden">
             <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-950 border-t-transparent mb-2"></div>
-            <p class="text-slate-500">Google Sheet-с мэдээлэл татаж байна...</p>
+            <p class="text-slate-500">Мэдээлэл татаж байна...</p>
         </div>
 
         <div id="tab1-page" class="page-content hidden animate-fade"></div>
+        <div id="announcements-page" class="page-content hidden animate-fade"></div>
         <div id="tab2-page" class="page-content hidden animate-fade"></div>
         <div id="tab3-page" class="page-content hidden animate-fade"></div>
         <div id="tab4-page" class="page-content hidden animate-fade"></div>
@@ -165,19 +200,299 @@
                 </div>
             </div>
         </div>
+
+        <!-- АДМИН УДИРДЛАГЫН САМБАР -->
+        <div id="admin-page" class="page-content hidden animate-fade">
+            <div class="bg-white rounded-3xl shadow-lg p-6 md:p-8 border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-5 mb-6">
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 text-[11px] font-black px-3 py-1 rounded-full">⚙️ АДМИН УДИРДЛАГА</span>
+                        <h2 class="text-2xl font-black text-blue-950 mt-2">Админ удирдлагын цонх</h2>
+                        <p class="text-sm text-slate-500">Зарлал, нүүр зураг, лого, мэдээлэл оруулах болон нэвтэрсэн хүмүүсийг хянана.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchAdminSubTab('quick')" id="adminSubBtn-quick" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-900 text-white transition">📢 Зарлал & Зураг/Лого</button>
+                        <button onclick="switchAdminSubTab('publish')" id="adminSubBtn-publish" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">📝 Цэсүүдэд мэдээлэл оруулах</button>
+                        <button onclick="switchAdminSubTab('logins')" id="adminSubBtn-logins" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 transition">👥 Хэн нэвтэрсэн (<span id="loginCountBadge">0</span>)</button>
+                        <button onclick="logoutAdmin()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-4 py-2.5 rounded-xl transition">🔒 Админ гарах</button>
+                    </div>
+                </div>
+
+                <!-- Дэд цонх 1: Зарлал оруулах & Нүүр зураг + Лого солих -->
+                <div id="adminSub-quick" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Зүүн тал: Шууд Зарлал -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="bg-amber-50/70 p-6 rounded-2xl border border-amber-200 space-y-4">
+                            <h3 class="font-bold text-amber-950 text-lg flex items-center gap-2">📢 Зарлал оруулах (Текст + Зураг)</h3>
+                            <p class="text-xs text-amber-800">Оруулсан зарлал сайтын дээд хэсэгт бүх хүнд шууд харагдана.</p>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Зарын гарчиг (сонголтоор)</label>
+                                <input type="text" id="annTitle" placeholder="Жишээ: Шуурхай зарлал..." class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-amber-600">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Зарын текст <span class="text-rose-500">*</span></label>
+                                <textarea id="annText" rows="4" placeholder="Зарлалын текстээ энд бичнэ үү..." class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-amber-600 resize-y"></textarea>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-xl border border-dashed border-amber-300">
+                                <label class="block text-xs font-bold text-amber-900 mb-2">🖼️ Зарын зураг оруулах (Сонголтоор)</label>
+                                <input type="file" id="annImageInput" onchange="handleAnnImageSelect(event)" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 cursor-pointer">
+                                <div id="annPreviewBox" class="mt-3 hidden">
+                                    <img id="annImgPreview" class="max-h-44 w-full object-cover rounded-xl border mb-2">
+                                    <div class="flex items-center justify-between text-xs bg-slate-100 px-3 py-1.5 rounded-lg">
+                                        <span id="annFileName" class="truncate text-slate-700 font-medium"></span>
+                                        <button type="button" onclick="clearAnnImage()" class="text-rose-600 font-bold ml-2">✕ Болих</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="annSubmitBtn" onclick="submitAnnouncement()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:shadow-lg text-white font-bold py-3.5 rounded-xl text-sm transition">
+                                📢 Зарлал нийтлэх
+                            </button>
+                            <p id="annStatusMsg" class="text-xs font-semibold text-center hidden"></p>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-blue-950 text-sm mb-3">📋 Одоо байгаа зарлалууд</h4>
+                            <div id="adminAnnList" class="space-y-3 max-h-[340px] overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- Баруун тал: Нүүр зураг болон Лого солих -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <!-- 1. Нүүр зураг солих -->
+                        <div class="bg-blue-50/70 p-6 rounded-2xl border border-blue-200 space-y-4">
+                            <h3 class="font-bold text-blue-950 text-lg flex items-center gap-2">🖼️ Сайтын нүүр зураг (Баннер) солих</h3>
+                            <p class="text-xs text-blue-800">Ямар ч зураг сонгоод хадгалахад сайтын нүүр зураг бүх хүнд шууд солигдоно.</p>
+
+                            <div>
+                                <p class="text-xs font-bold text-slate-600 mb-1.5">Одоо харагдаж буй нүүр зураг:</p>
+                                <img id="adminCurrentCoverPreview" src="cover.jpg" alt="Нүүр зураг" class="w-full h-36 object-cover rounded-2xl border bg-slate-200 shadow-sm">
+                            </div>
+
+                            <div class="bg-white p-4 rounded-xl border border-dashed border-blue-300">
+                                <label class="block text-xs font-bold text-blue-900 mb-2">📁 Компьютер / Утаснаас шинэ нүүр зураг сонгох</label>
+                                <input type="file" id="coverImageInput" onchange="handleCoverImageSelect(event)" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                                <div id="coverPreviewBox" class="mt-3 hidden">
+                                    <img id="coverNewPreview" class="max-h-36 w-full object-cover rounded-xl border mb-2">
+                                    <div class="flex items-center justify-between text-xs bg-slate-100 px-3 py-1.5 rounded-lg">
+                                        <span id="coverFileName" class="truncate text-slate-700 font-medium"></span>
+                                        <button type="button" onclick="clearCoverImage()" class="text-rose-600 font-bold ml-2">✕ Болих</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input type="url" id="coverUrlInput" placeholder="Эсвэл зургийн линк (https://...)" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white text-xs focus:outline-none focus:border-blue-800">
+
+                            <button id="coverSubmitBtn" onclick="submitCoverPhoto()" class="w-full bg-gradient-to-r from-blue-800 to-blue-600 hover:shadow-lg text-white font-bold py-3 rounded-xl text-sm transition">
+                                💾 Нүүр зураг солих
+                            </button>
+                            <p id="coverStatusMsg" class="text-xs font-semibold text-center hidden"></p>
+                        </div>
+
+                        <!-- 2. Лого зураг солих -->
+                        <div class="bg-indigo-50/70 p-6 rounded-2xl border border-indigo-200 space-y-4">
+                            <h3 class="font-bold text-indigo-950 text-lg flex items-center gap-2">🏛️ Сайтын лого солих</h3>
+                            <p class="text-xs text-indigo-800">Дээд цэс болон нэвтрэх цонхны бөөрөнхий логог эндээс хүссэн үедээ солино.</p>
+
+                            <div class="flex items-center gap-4">
+                                <img id="adminCurrentLogoPreview" src="logo.jpg" alt="Одоогийн лого" class="w-16 h-16 object-contain rounded-2xl border bg-white p-1 shadow-sm shrink-0">
+                                <div class="flex-1 bg-white p-3 rounded-xl border border-dashed border-indigo-300">
+                                    <input type="file" id="logoImageInput" onchange="handleLogoImageSelect(event)" accept="image/*" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                                    <div id="logoPreviewBox" class="mt-2 hidden flex items-center justify-between text-xs bg-slate-100 px-2.5 py-1 rounded-lg">
+                                        <span id="logoFileName" class="truncate text-slate-700 font-medium"></span>
+                                        <button type="button" onclick="clearLogoImage()" class="text-rose-600 font-bold ml-2">✕</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input type="url" id="logoUrlInput" placeholder="Эсвэл логоны линк (https://...)" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white text-xs focus:outline-none focus:border-indigo-800">
+
+                            <button id="logoSubmitBtn" onclick="submitLogoPhoto()" class="w-full bg-gradient-to-r from-indigo-700 to-indigo-600 hover:shadow-lg text-white font-bold py-3 rounded-xl text-sm transition">
+                                💾 Лого зураг солих
+                            </button>
+                            <p id="logoStatusMsg" class="text-xs font-semibold text-center hidden"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Дэд цонх 2: Бусад цэс рүү мэдээлэл, зураг, файл оруулах -->
+                <div id="adminSub-publish" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-5 bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+                        <h3 class="font-bold text-blue-950 text-lg">➕ Цэс рүү мэдээлэл нийтлэх</h3>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">1. Аль хэсэг рүү оруулах вэ?</label>
+                            <select id="adminTargetTab" onchange="renderAdminRowsTable()" class="w-full p-3 border border-slate-200 rounded-xl bg-white font-semibold text-sm focus:outline-none focus:border-blue-800">
+                                <option value="tab1">📂 Танилцуулга (Зураг, мэдээлэл)</option>
+                                <option value="tab2">📂 Зөвлөмж</option>
+                                <option value="tab3">📂 Холбоосууд</option>
+                                <option value="tab4">📂 Цахим хичээл</option>
+                                <option value="tab5">📂 Арга зүй</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">2. Гарчиг <span class="text-rose-500">*</span></label>
+                            <input type="text" id="postTitle" placeholder="Жишээ: Боловсролын газрын танилцуулга..." class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-800">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">3. Дэлгэрэнгүй мэдээлэл / Тайлбар</label>
+                            <textarea id="postDescription" rows="4" placeholder="Танилцуулга, мэдээллийн агуулгаа энд бичнэ үү..." class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-800 resize-y"></textarea>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-dashed border-blue-300">
+                            <label class="block text-xs font-bold text-blue-900 uppercase mb-2">🖼️ 4. Зураг оруулах (Сонголтоор)</label>
+                            <input type="file" id="postImageInput" onchange="handleAdminImageSelect(event)" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                            <div id="postImagePreviewBox" class="mt-3 hidden">
+                                <img id="postImagePreview" class="max-h-44 w-full object-cover rounded-xl border mb-2">
+                                <div class="flex items-center justify-between text-xs bg-slate-100 px-3 py-1.5 rounded-lg">
+                                    <span id="postImageName" class="truncate text-slate-700 font-medium"></span>
+                                    <button type="button" onclick="clearAdminImage()" class="text-rose-600 font-bold ml-2">✕ Болих</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-dashed border-indigo-300">
+                            <label class="block text-xs font-bold text-indigo-900 uppercase mb-2">📎 5. Файл хавсаргах (PDF, Word, Excel, PPT)</label>
+                            <input type="file" id="postFileInput" onchange="handleAdminFileSelect(event)" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                            <div id="postFilePreviewBox" class="mt-2 hidden flex items-center justify-between text-xs bg-slate-100 px-3 py-2 rounded-lg">
+                                <span id="postFileName" class="truncate text-slate-700 font-medium"></span>
+                                <button type="button" onclick="clearAdminAttachment()" class="text-rose-600 font-bold ml-2">✕ Болих</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">🔗 6. Холбоос / Линк (Сонголтоор)</label>
+                            <input type="url" id="postLink" placeholder="https://..." class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-800">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">📅 7. Огноо</label>
+                            <input type="date" id="postDate" class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-800">
+                        </div>
+
+                        <button id="adminSubmitBtn" onclick="submitAdminPost()" class="w-full bg-gradient-to-r from-blue-800 to-blue-600 hover:shadow-lg text-white font-bold py-3.5 rounded-xl text-sm transition">
+                            🚀 Нийтлэх ба Sheet-д хадгалах
+                        </button>
+                        <p id="adminStatusMsg" class="text-xs font-semibold text-center hidden"></p>
+                    </div>
+
+                    <div class="lg:col-span-7">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-blue-950 text-lg">📋 Нийтлэгдсэн мэдээллүүд</h3>
+                            <div class="flex items-center gap-2">
+                                <button onclick="loadAll()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full transition">🔄 Шинэчлэх</button>
+                                <span id="adminRowCount" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">0 мэдээлэл</span>
+                            </div>
+                        </div>
+                        <div id="adminRowsList" class="space-y-3 max-h-[760px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Дэд цонх 3: Хэн нэвтэрсэн бүртгэлийн цонх -->
+                <div id="adminSub-logins" class="hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="font-bold text-blue-950 text-lg">👥 Системд нэвтэрсэн хүмүүсийн бүртгэл</h3>
+                            <p class="text-xs text-slate-500">Google Sheet-ийн <strong>"Нэвтрэлтүүд"</strong> хуудсанд шууд хадгалагдаж байгаа бүртгэлүүд.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="loginSearchInput" oninput="renderLoginsTable()" placeholder="🔍 Нэр, байгууллагаар хайх..." class="px-3.5 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-800 w-56">
+                            <button onclick="loadLoginLogs()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">🔄 Шинэчлэх</button>
+                        </div>
+                    </div>
+                    <div id="adminLoginsTableWrap" class="bg-white border border-slate-200 rounded-2xl overflow-hidden"></div>
+                </div>
+            </div>
+        </div>
     </main>
 
     <script>
         const SPREADSHEET_ID = "1phjxJ4VuTdR43rqfKx58TETuN0ADKhosSvCGm62L6G4";
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzDGOzYXqtrdh4xaOwWZkXN4dto2EhDtqkuTNQqPP0-ki0fFJC3-doKOAKfp6c-s3oRyQ/exec";
+        const DEFAULT_COVER_URL = "cover.jpg";
+        const DEFAULT_LOGO_URL = "logo.jpg";
+
         const SHEET_TABS = {
             tab1: "Танилцуулга",
             tab2: "Зөвлөмж",
             tab3: "Холбоосууд",
             tab4: "Цахим хичээл",
-            tab5: "Арга зүй"
+            tab5: "Арга зүй",
+            announcements: "Зарлал"
         };
-        let appData = { tab1: [], tab2: [], tab3: [], tab4: [], tab5: [] };
+
+        let appData = {
+            tab1: {headers:[], data:[]},
+            tab2: {headers:[], data:[]},
+            tab3: {headers:[], data:[]},
+            tab4: {headers:[], data:[]},
+            tab5: {headers:[], data:[]},
+            announcements: {headers:[], data:[]}
+        };
+        let appSettings = { coverImage: DEFAULT_COVER_URL, logoImage: DEFAULT_LOGO_URL };
+        let viewModes = { tab1: "card", tab2: "card", tab3: "card", tab4: "card", tab5: "card", announcements: "card" };
         let autoRefreshInterval;
+        let adminPasswordSession = null;
+
+        let selectedImagePayload = null;
+        let selectedImageFallback = null;
+        let selectedAttachmentPayload = null;
+
+        let selectedAnnImagePayload = null;
+        let selectedAnnImageFallback = null;
+
+        let selectedCoverPayload = null;
+        let selectedCoverFallback = null;
+
+        let selectedLogoPayload = null;
+        let selectedLogoFallback = null;
+
+        let loginLogsData = [];
+
+        function compressImageToDataUrl(file, maxChars = 44000, usePng = false) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const widths = [1000, 800, 640, 480, 360];
+                        const qualities = [0.75, 0.6, 0.45, 0.3];
+                        const canvas = document.createElement("canvas");
+                        const ctx = canvas.getContext("2d");
+
+                        for (const w of widths) {
+                            const scale = Math.min(1, w / img.width);
+                            canvas.width = Math.round(img.width * scale);
+                            canvas.height = Math.round(img.height * scale);
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            if (!usePng) {
+                                ctx.fillStyle = "#ffffff";
+                                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            }
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                            for (const q of qualities) {
+                                const out = canvas.toDataURL("image/jpeg", q);
+                                if (out.length <= maxChars) {
+                                    resolve(out);
+                                    return;
+                                }
+                            }
+                        }
+                        resolve(canvas.toDataURL("image/jpeg", 0.2));
+                    };
+                    img.onerror = () => resolve(null);
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
 
         function parseCSV(csvText) {
             const rows = [];
@@ -199,15 +514,15 @@
             if (field !== "" || current.length) { current.push(field.trim()); if (current.some(v=>v!=="")) rows.push(current); }
             if (rows.length === 0) return { headers: [], data: [] };
             const headers = rows[0];
-            const data = rows.slice(1).map(row => {
-                let obj = {};
-                headers.forEach((h, idx) => obj[h] = row[idx] || "");
+            const data = rows.slice(1).map((row, idx) => {
+                let obj = { __rowNumber: idx + 2 };
+                headers.forEach((h, colIdx) => obj[h] = row[colIdx] || "");
                 return obj;
             });
             return { headers, data };
         }
 
-        async function fetchSheet(sheetName) {
+        async function fetchSheetCSV(sheetName) {
             try {
                 const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`;
                 const resp = await fetch(url);
@@ -220,48 +535,399 @@
             }
         }
 
-        async function loadAll() {
+        async function preloadSiteImages() {
+            try {
+                const resp = await fetch(`${APPS_SCRIPT_URL}?settingsOnly=1&t=${Date.now()}`);
+                if (resp.ok) {
+                    const json = await resp.json();
+                    if (json && json.settings) {
+                        if (json.settings.coverImage) appSettings.coverImage = json.settings.coverImage;
+                        if (json.settings.logoImage) appSettings.logoImage = json.settings.logoImage;
+                        applySiteImages();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function loadAll(showSpinner = true) {
             const loader = document.getElementById("loadingIndicator");
-            if (loader) loader.classList.remove("hidden");
-            const [d1,d2,d3,d4,d5] = await Promise.all([
-                fetchSheet(SHEET_TABS.tab1), fetchSheet(SHEET_TABS.tab2),
-                fetchSheet(SHEET_TABS.tab3), fetchSheet(SHEET_TABS.tab4), fetchSheet(SHEET_TABS.tab5)
-            ]);
-            appData = { tab1: d1, tab2: d2, tab3: d3, tab4: d4, tab5: d5 };
+            if (showSpinner && loader) loader.classList.remove("hidden");
+
+            let loadedViaGAS = false;
+            try {
+                const resp = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`);
+                if (resp.ok) {
+                    const json = await resp.json();
+                    if (json && json.success && json.sheets) {
+                        appData = {
+                            tab1: json.sheets[SHEET_TABS.tab1] || {headers:[], data:[]},
+                            tab2: json.sheets[SHEET_TABS.tab2] || {headers:[], data:[]},
+                            tab3: json.sheets[SHEET_TABS.tab3] || {headers:[], data:[]},
+                            tab4: json.sheets[SHEET_TABS.tab4] || {headers:[], data:[]},
+                            tab5: json.sheets[SHEET_TABS.tab5] || {headers:[], data:[]},
+                            announcements: json.sheets[SHEET_TABS.announcements] || {headers:[], data:[]}
+                        };
+                        if (json.settings) {
+                            if (json.settings.coverImage) appSettings.coverImage = json.settings.coverImage;
+                            if (json.settings.logoImage) appSettings.logoImage = json.settings.logoImage;
+                        }
+                        loadedViaGAS = true;
+                    }
+                }
+            } catch (e) {
+                console.warn("Apps Script doGet оролдлого амжилтгүй, CSV рүү шилжлээ:", e);
+            }
+
+            if (!loadedViaGAS) {
+                const [d1,d2,d3,d4,d5,dAnn] = await Promise.all([
+                    fetchSheetCSV(SHEET_TABS.tab1), fetchSheetCSV(SHEET_TABS.tab2),
+                    fetchSheetCSV(SHEET_TABS.tab3), fetchSheetCSV(SHEET_TABS.tab4),
+                    fetchSheetCSV(SHEET_TABS.tab5), fetchSheetCSV(SHEET_TABS.announcements)
+                ]);
+                appData = { tab1: d1, tab2: d2, tab3: d3, tab4: d4, tab5: d5, announcements: dAnn };
+            }
+
             if (loader) loader.classList.add("hidden");
-            renderAllTables();
+            applySiteImages();
+            renderAnnouncementBanner();
+            renderAllTabs();
+            if (adminPasswordSession) {
+                renderAdminRowsTable();
+                renderAdminAnnList();
+            }
         }
 
-        function renderTable(sheetResult, title) {
-            if (!sheetResult.data || sheetResult.data.length === 0) 
-                return `<div class="bg-white rounded-xl shadow p-8 text-center text-slate-400">📭 "${title}" хэсэгт мэдээлэл байхгүй байна.</div>`;
-            const headers = sheetResult.headers;
-            const rows = sheetResult.data;
-            return `<div class="bg-white rounded-xl shadow-md overflow-hidden"><div class="bg-slate-50 px-5 py-3 border-b"><h2 class="font-bold text-blue-900">📋 ${title}</h2></div>
-            <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-100">${headers.map(h => `<th class="p-3 text-left font-bold text-slate-700">${h}</th>`).join('')}</thead><tbody>
-            ${rows.map(row => `<tr>${headers.map(h => {
-                let val = row[h] || "";
-                if (val.startsWith("http://") || val.startsWith("https://")) 
-                    return `<td class="p-3 border-t"><a href="${val}" target="_blank" class="text-blue-600 bg-blue-50 px-2 py-1 rounded-full text-xs font-semibold hover:underline">🔗 Нээх</a></td>`;
-                return `<td class="p-3 border-t">${val}</td>`;
-            }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+        function applySiteImages() {
+            const coverUrl = appSettings.coverImage || DEFAULT_COVER_URL;
+            const logoUrl = appSettings.logoImage || DEFAULT_LOGO_URL;
+
+            const heroImg = document.getElementById("heroCoverImg");
+            if (heroImg && coverUrl) {
+                heroImg.style.display = "block";
+                heroImg.src = coverUrl;
+            }
+            const adminCoverPrev = document.getElementById("adminCurrentCoverPreview");
+            if (adminCoverPrev && coverUrl) {
+                adminCoverPrev.src = coverUrl;
+            }
+
+            const headerLogo = document.getElementById("headerLogoImg");
+            const headerFb = document.getElementById("headerLogoFallback");
+            if (headerLogo && logoUrl) {
+                headerLogo.classList.remove("hidden");
+                if (headerFb) headerFb.classList.add("hidden");
+                headerLogo.src = logoUrl;
+            }
+
+            const loginLogo = document.getElementById("loginLogoImg");
+            const loginFb = document.getElementById("loginLogoFallback");
+            if (loginLogo && logoUrl) {
+                loginLogo.classList.remove("hidden");
+                if (loginFb) loginFb.classList.add("hidden");
+                loginLogo.src = logoUrl;
+            }
+
+            const adminLogoPrev = document.getElementById("adminCurrentLogoPreview");
+            if (adminLogoPrev && logoUrl) {
+                adminLogoPrev.src = logoUrl;
+            }
         }
 
-        function renderAllTables() {
-            document.getElementById("tab1-page").innerHTML = renderTable(appData.tab1, SHEET_TABS.tab1);
-            document.getElementById("tab2-page").innerHTML = renderTable(appData.tab2, SHEET_TABS.tab2);
-            document.getElementById("tab3-page").innerHTML = renderTable(appData.tab3, SHEET_TABS.tab3);
-            document.getElementById("tab4-page").innerHTML = renderTable(appData.tab4, SHEET_TABS.tab4);
-            document.getElementById("tab5-page").innerHTML = renderTable(appData.tab5, SHEET_TABS.tab5);
+        function isImageUrl(val) {
+            if (!val) return false;
+            const lower = val.toLowerCase();
+            return (
+                lower.startsWith("data:image/") ||
+                lower.match(/\.(jpeg|jpg|gif|png|webp)(\?|$)/) ||
+                lower.includes("drive.google.com/thumbnail") ||
+                lower.includes("lh3.googleusercontent.com")
+            );
+        }
+
+        function isSheetFileUrl(val) {
+            return typeof val === "string" && val.startsWith("sheetfile://");
+        }
+
+        function isSafeUrl(val) {
+            return typeof val === "string" && (
+                val.startsWith("http://") ||
+                val.startsWith("https://") ||
+                val.startsWith("data:image/") ||
+                val.startsWith("sheetfile://")
+            );
+        }
+
+        async function downloadSheetFile(fileId, fileName, btnEl) {
+            const origText = btnEl ? btnEl.innerHTML : "";
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = "⏳ Татаж байна...";
+            }
+            try {
+                const resp = await fetch(`${APPS_SCRIPT_URL}?getFile=${encodeURIComponent(fileId)}&t=${Date.now()}`);
+                const res = await resp.json();
+                if (!res.success || !res.base64) {
+                    alert("Файл татаж чадсангүй: " + (res.message || "Алдаа"));
+                    return;
+                }
+                const byteChars = atob(res.base64);
+                const byteNumbers = new Array(byteChars.length);
+                for (let i = 0; i < byteChars.length; i++) {
+                    byteNumbers[i] = byteChars.charCodeAt(i);
+                }
+                const blob = new Blob([new Uint8Array(byteNumbers)], { type: res.mimeType || "application/octet-stream" });
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = blobUrl;
+                a.download = res.name || fileName || "file";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+            } catch (e) {
+                alert("Файл татахад алдаа гарлаа: " + e.message);
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = origText;
+                }
+            }
+        }
+
+        function renderFileActionBtn(fileUrl, compact = false) {
+            if (!fileUrl) return "";
+            if (isSheetFileUrl(fileUrl)) {
+                const parts = fileUrl.replace("sheetfile://", "").split("|");
+                const fid = parts[0] || "";
+                const fname = parts[1] || "Файл";
+                const cls = compact
+                    ? "text-indigo-700 font-semibold hover:underline cursor-pointer"
+                    : "inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer";
+                return `<button type="button" data-fid="${escapeHtml(fid)}" data-fname="${escapeHtml(fname)}" onclick="downloadSheetFile(this.getAttribute('data-fid'), this.getAttribute('data-fname'), this)" class="${cls}">📄 ${compact ? escapeHtml(fname) : "Татах: " + escapeHtml(fname)}</button>`;
+            }
+            if (fileUrl.startsWith("http://") || fileUrl.startsWith("https://")) {
+                const cls = compact
+                    ? "text-indigo-700 font-semibold hover:underline"
+                    : "inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition";
+                return `<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" class="${cls}">📄 Файл үзэх</a>`;
+            }
+            return "";
+        }
+
+        function openImageModal(src) {
+            if (!isSafeUrl(src)) return;
+            document.getElementById("modalFullImage").src = src;
+            const modal = document.getElementById("imagePreviewModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text == null ? "" : String(text);
+            return div.innerHTML;
+        }
+
+        function extractPostFields(row, headers) {
+            const pick = (regex) => {
+                const key = headers.find(h => regex.test(h) && row[h]);
+                return key ? { key, val: row[key] } : null;
+            };
+
+            const titleObj = pick(/гарчиг|сэдэв|нэр|title|name/i);
+            const descObj = pick(/мэдээлэл|тайлбар|танилцуулга|агуулга|desc|info|content/i);
+            const dateObj = pick(/огноо|date/i);
+            const authorObj = pick(/нийтэлсэн|админ|автор|author/i);
+            const imgObj = pick(/зураг|image|photo|img/i);
+            const fileObj = pick(/файл|хавсралт|file|doc|pdf/i);
+            const linkObj = pick(/холбоос|линк|веб|link|url/i);
+
+            let imageUrl = imgObj && isSafeUrl(imgObj.val) ? imgObj.val : "";
+            let fileUrl = fileObj && isSafeUrl(fileObj.val) ? fileObj.val : "";
+            let linkUrl = linkObj && (linkObj.val.startsWith("http://") || linkObj.val.startsWith("https://")) ? linkObj.val : "";
+
+            if (!imageUrl) {
+                for (const h of headers) {
+                    if (isImageUrl(row[h])) { imageUrl = row[h]; break; }
+                }
+            }
+
+            const usedKeys = new Set([
+                titleObj?.key, descObj?.key, dateObj?.key, authorObj?.key, imgObj?.key, fileObj?.key, linkObj?.key
+            ].filter(Boolean));
+
+            const extras = [];
+            headers.forEach(h => {
+                if (!usedKeys.has(h) && row[h]) {
+                    extras.push({ label: h, value: row[h] });
+                }
+            });
+
+            return {
+                title: titleObj ? titleObj.val : (extras[0]?.value || "Мэдээлэл"),
+                description: descObj ? descObj.val : "",
+                date: dateObj ? dateObj.val : "",
+                author: authorObj ? authorObj.val : "",
+                imageUrl,
+                fileUrl,
+                linkUrl,
+                extras
+            };
+        }
+
+        function renderAnnouncementBanner() {
+            const banner = document.getElementById("announcementBanner");
+            const rows = (appData.announcements && appData.announcements.data) ? appData.announcements.data : [];
+            const headers = (appData.announcements && appData.announcements.headers) ? appData.announcements.headers : [];
+
+            if (rows.length === 0) {
+                banner.classList.add("hidden");
+                banner.innerHTML = "";
+                return;
+            }
+
+            const latest = extractPostFields(rows[rows.length - 1], headers);
+            banner.classList.remove("hidden");
+            banner.innerHTML = `
+                <div class="bg-gradient-to-r from-amber-50 via-white to-orange-50 border-2 border-amber-300 rounded-3xl p-5 md:p-6 shadow-md animate-fade">
+                    <div class="flex flex-col md:flex-row gap-5 items-start md:items-center">
+                        ${latest.imageUrl ? `
+                            <img src="${escapeHtml(latest.imageUrl)}" data-img="${escapeHtml(latest.imageUrl)}" onclick="openImageModal(this.getAttribute('data-img'))" alt="Зарлал" class="w-full md:w-52 h-40 object-cover rounded-2xl border shadow-sm cursor-pointer hover:opacity-90 transition shrink-0">
+                        ` : ''}
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="bg-amber-500 text-white text-[11px] font-black px-3 py-1 rounded-full">📢 ШУУРХАЙ ЗАРЛАЛ</span>
+                                ${latest.date ? `<span class="text-xs font-semibold text-amber-900">📅 ${escapeHtml(latest.date)}</span>` : ''}
+                            </div>
+                            ${latest.title && latest.title !== "Мэдээлэл" ? `<h3 class="text-lg md:text-xl font-extrabold text-blue-950 mb-1">${escapeHtml(latest.title)}</h3>` : ''}
+                            ${latest.description ? `<p class="text-slate-700 text-sm leading-relaxed whitespace-pre-line">${escapeHtml(latest.description)}</p>` : ''}
+                        </div>
+                        <button onclick="navigateTo('announcements')" class="shrink-0 bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                            Бүх зарлал (${rows.length}) →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatCellContent(val) {
+            if (!val) return "";
+            if (isSheetFileUrl(val)) {
+                return renderFileActionBtn(val, false);
+            }
+            if (isSafeUrl(val)) {
+                if (isImageUrl(val)) {
+                    return `<img src="${escapeHtml(val)}" data-img="${escapeHtml(val)}" onclick="openImageModal(this.getAttribute('data-img'))" alt="Зураг" class="h-16 w-24 object-cover rounded-lg border cursor-pointer hover:opacity-85 transition shadow-sm">`;
+                }
+                const isDriveFile = val.includes("drive.google.com/file");
+                return `<a href="${escapeHtml(val)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full text-xs font-semibold hover:bg-blue-100 transition">${isDriveFile ? "📄 Файл үзэх" : "🔗 Нээх"}</a>`;
+            }
+            return escapeHtml(val);
+        }
+
+        function switchTabView(tabKey, mode) {
+            viewModes[tabKey] = mode;
+            renderAllTabs();
+        }
+
+        function renderTabSection(tabKey, sheetResult, title) {
+            const rows = sheetResult.data || [];
+            const headers = sheetResult.headers || [];
+            const mode = viewModes[tabKey] || "card";
+
+            const headerBar = `
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <h2 class="text-xl md:text-2xl font-black text-blue-950 flex items-center gap-2">${tabKey === 'announcements' ? '📢' : '📋'} ${escapeHtml(title)}</h2>
+                    <div class="inline-flex bg-white border border-slate-200 rounded-full p-1 shadow-sm">
+                        <button onclick="switchTabView('${tabKey}', 'card')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${mode === 'card' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'}">🗂️ Карт</button>
+                        <button onclick="switchTabView('${tabKey}', 'table')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${mode === 'table' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'}">📋 Хүснэгт</button>
+                    </div>
+                </div>
+            `;
+
+            if (rows.length === 0) {
+                return headerBar + `<div class="bg-white rounded-2xl shadow-sm border p-12 text-center text-slate-400">📭 "${escapeHtml(title)}" хэсэгт одоогоор мэдээлэл алга байна.</div>`;
+            }
+
+            if (mode === "table") {
+                return headerBar + `
+                    <div class="bg-white rounded-2xl shadow-md overflow-hidden border">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full text-sm">
+                                <thead class="bg-slate-100"><tr>${headers.map(h => `<th class="p-3 text-left font-bold text-slate-700">${escapeHtml(h)}</th>`).join('')}</tr></thead>
+                                <tbody>
+                                    ${rows.slice().reverse().map(row => `<tr class="hover:bg-slate-50/70">${headers.map(h => `<td class="p-3 border-t align-middle">${formatCellContent(row[h] || "")}</td>`).join('')}</tr>`).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const reversedRows = rows.slice().reverse();
+            return headerBar + `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${reversedRows.map((row, idx) => {
+                        const post = extractPostFields(row, headers);
+                        const isFeatured = ((tabKey === "tab1" || tabKey === "announcements") && idx === 0 && post.imageUrl);
+                        return `
+                            <article class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden flex flex-col hover:shadow-xl transition-shadow ${isFeatured ? 'md:col-span-2 lg:col-span-2' : ''}">
+                                ${post.imageUrl ? `
+                                    <div class="relative overflow-hidden bg-slate-100 ${isFeatured ? 'h-64 md:h-80' : 'h-52'}">
+                                        <img src="${escapeHtml(post.imageUrl)}" data-img="${escapeHtml(post.imageUrl)}" onclick="openImageModal(this.getAttribute('data-img'))" alt="${escapeHtml(post.title)}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300">
+                                        ${post.date ? `<span class="absolute top-3 left-3 bg-white/95 backdrop-blur text-blue-950 text-[11px] font-bold px-3 py-1 rounded-full shadow">📅 ${escapeHtml(post.date)}</span>` : ''}
+                                    </div>
+                                ` : ''}
+                                <div class="p-6 flex flex-col flex-1">
+                                    ${(!post.imageUrl && post.date) ? `<span class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full w-fit mb-2">📅 ${escapeHtml(post.date)}</span>` : ''}
+                                    <h3 class="text-lg md:text-xl font-extrabold text-blue-950 leading-snug mb-2">${escapeHtml(post.title)}</h3>
+                                    ${post.description ? `<p class="text-slate-600 text-sm leading-relaxed whitespace-pre-line mb-4 flex-1">${escapeHtml(post.description)}</p>` : '<div class="flex-1"></div>'}
+                                    
+                                    ${post.extras.length > 0 ? `
+                                        <div class="space-y-1.5 mb-4 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                                            ${post.extras.map(ex => `<div><span class="font-bold text-slate-700">${escapeHtml(ex.label)}:</span> ${formatCellContent(ex.value)}</div>`).join('')}
+                                        </div>
+                                    ` : ''}
+
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 mt-auto">
+                                        <div class="flex flex-wrap gap-2">
+                                            ${renderFileActionBtn(post.fileUrl, false)}
+                                            ${post.linkUrl ? `<a href="${escapeHtml(post.linkUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">🔗 Холбоос нээх</a>` : ''}
+                                        </div>
+                                        ${post.author ? `<span class="text-[11px] text-slate-400 font-medium">✍️ ${escapeHtml(post.author)}</span>` : ''}
+                                    </div>
+                                </div>
+                            </article>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderAllTabs() {
+            document.getElementById("tab1-page").innerHTML = renderTabSection("tab1", appData.tab1, SHEET_TABS.tab1);
+            document.getElementById("announcements-page").innerHTML = renderTabSection("announcements", appData.announcements, SHEET_TABS.announcements);
+            document.getElementById("tab2-page").innerHTML = renderTabSection("tab2", appData.tab2, SHEET_TABS.tab2);
+            document.getElementById("tab3-page").innerHTML = renderTabSection("tab3", appData.tab3, SHEET_TABS.tab3);
+            document.getElementById("tab4-page").innerHTML = renderTabSection("tab4", appData.tab4, SHEET_TABS.tab4);
+            document.getElementById("tab5-page").innerHTML = renderTabSection("tab5", appData.tab5, SHEET_TABS.tab5);
         }
 
         function startAutoRefresh() {
             if (autoRefreshInterval) clearInterval(autoRefreshInterval);
             autoRefreshInterval = setInterval(() => {
                 if (window.__currentUser && document.getElementById("mainContent") && !document.getElementById("mainContent").classList.contains("hidden")) {
-                    loadAll();
+                    loadAll(false);
                 }
-            }, 30000);
+            }, 20000);
+        }
+
+        function recordUserLoginToSheet(name, org, pos) {
+            fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "logLogin", name, org, pos })
+            }).catch(err => console.warn("Нэвтрэлт бүртгэхэд алдаа гарлаа:", err));
         }
 
         function handleLogin() {
@@ -282,8 +948,9 @@
             document.getElementById("mainContent").classList.remove("hidden");
             
             updateUserUI();
+            recordUserLoginToSheet(name, org, pos);
             loadAll();
-            navigateTo('tab1'); // Нэвтэрмэгц эхний цэсийг шууд нээж харуулна
+            navigateTo('tab1');
             startAutoRefresh();
         }
 
@@ -297,7 +964,7 @@
             if(!window.__currentUser) return;
             document.getElementById("userDisplay").innerText = window.__currentUser.name;
             document.getElementById("userMetaDisplay").innerText = `${window.__currentUser.org} | ${window.__currentUser.pos}`;
-            document.getElementById("welcomeUser").innerHTML = `Сайн байна уу, ${window.__currentUser.name}!`;
+            document.getElementById("welcomeUser").innerHTML = `Сайн байна уу, ${escapeHtml(window.__currentUser.name)}!`;
             document.getElementById("dashName").innerText = window.__currentUser.name;
             document.getElementById("dashOrg").innerText = window.__currentUser.org;
             document.getElementById("dashPos").innerText = window.__currentUser.pos;
@@ -312,13 +979,666 @@
             const navBtn = document.getElementById(`nav-${pageId}`);
             if(navBtn) navBtn.classList.add('active');
         }
+
+        /* ================= АДМИН ФУНКЦҮҮД ================= */
+        function openAdminAccess() {
+            if (adminPasswordSession) {
+                navigateTo('admin');
+                applySiteImages();
+                renderAdminRowsTable();
+                renderAdminAnnList();
+                loadLoginLogs();
+                return;
+            }
+            const modal = document.getElementById("adminLoginModal");
+            document.getElementById("adminPasswordInput").value = "";
+            document.getElementById("adminLoginError").classList.add("hidden");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            setTimeout(() => document.getElementById("adminPasswordInput").focus(), 100);
+        }
+
+        function openLoginsWindow() {
+            if (!adminPasswordSession) { openAdminAccess(); return; }
+            navigateTo('admin');
+            switchAdminSubTab('logins');
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById("adminLoginModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function verifyAdminLogin() {
+            const pass = document.getElementById("adminPasswordInput").value;
+            const errEl = document.getElementById("adminLoginError");
+            const btn = document.getElementById("adminLoginSubmitBtn");
+
+            if (!pass) {
+                errEl.textContent = "Нууц үгээ оруулна уу.";
+                errEl.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Шалгаж байна...";
+            errEl.classList.add("hidden");
+
+            try {
+                const resp = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "verifyAdmin", password: pass })
+                });
+                const res = await resp.json();
+                if (res.success) {
+                    adminPasswordSession = pass;
+                    closeAdminModal();
+
+                    if (!window.__currentUser) {
+                        window.__currentUser = {
+                            name: "Админ",
+                            org: "Баянхонгор Боловсролын Газар",
+                            pos: "Админ удирдлага"
+                        };
+                        document.getElementById("loginOverlay").style.display = "none";
+                        document.getElementById("mainHeader").classList.remove("hidden");
+                        document.getElementById("mainContent").classList.remove("hidden");
+                        updateUserUI();
+                        await loadAll(false);
+                        startAutoRefresh();
+                    }
+
+                    document.getElementById("nav-admin").classList.remove("hidden");
+                    document.getElementById("headerLoginsBtn").classList.remove("hidden");
+                    document.getElementById("headerAdminBtn").textContent = "⚙️ Админ (Идэвхтэй)";
+                    document.getElementById("postDate").value = new Date().toISOString().split("T")[0];
+                    navigateTo('admin');
+                    switchAdminSubTab('quick');
+                    applySiteImages();
+                    renderAdminRowsTable();
+                    renderAdminAnnList();
+                    loadLoginLogs();
+                } else {
+                    errEl.textContent = res.message || "Нууц үг буруу байна!";
+                    errEl.classList.remove("hidden");
+                }
+            } catch (e) {
+                errEl.textContent = "Сервертэй холбогдож чадсангүй. Apps Script Deploy хийсэн эсэхээ шалгана уу.";
+                errEl.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Нэвтрэх";
+            }
+        }
+
+        function logoutAdmin() {
+            adminPasswordSession = null;
+            document.getElementById("nav-admin").classList.add("hidden");
+            document.getElementById("headerLoginsBtn").classList.add("hidden");
+            document.getElementById("headerAdminBtn").textContent = "🔐 Админ";
+            navigateTo('tab1');
+        }
+
+        function switchAdminSubTab(tabName) {
+            const subQuick = document.getElementById("adminSub-quick");
+            const subPub = document.getElementById("adminSub-publish");
+            const subLog = document.getElementById("adminSub-logins");
+
+            const btnQuick = document.getElementById("adminSubBtn-quick");
+            const btnPub = document.getElementById("adminSubBtn-publish");
+            const btnLog = document.getElementById("adminSubBtn-logins");
+
+            subQuick.classList.add("hidden");
+            subPub.classList.add("hidden");
+            subLog.classList.add("hidden");
+
+            const inactiveCls = "px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+            const activeCls = "px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-900 text-white transition";
+
+            btnQuick.className = inactiveCls;
+            btnPub.className = inactiveCls;
+            btnLog.className = "px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 transition";
+
+            if (tabName === "quick") {
+                subQuick.classList.remove("hidden");
+                btnQuick.className = activeCls;
+                applySiteImages();
+                renderAdminAnnList();
+            } else if (tabName === "logins") {
+                subLog.classList.remove("hidden");
+                btnLog.className = activeCls;
+                loadLoginLogs();
+            } else {
+                subPub.classList.remove("hidden");
+                btnPub.className = activeCls;
+            }
+        }
+
+        /* ----- Зарлал оруулах ----- */
+        async function handleAnnImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const dataUrl = e.target.result;
+                selectedAnnImagePayload = {
+                    name: file.name,
+                    mimeType: file.type || "image/jpeg",
+                    base64: dataUrl.split(",")[1]
+                };
+                selectedAnnImageFallback = await compressImageToDataUrl(file);
+                document.getElementById("annImgPreview").src = dataUrl;
+                document.getElementById("annFileName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+                document.getElementById("annPreviewBox").classList.remove("hidden");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearAnnImage() {
+            selectedAnnImagePayload = null;
+            selectedAnnImageFallback = null;
+            document.getElementById("annImageInput").value = "";
+            document.getElementById("annPreviewBox").classList.add("hidden");
+        }
+
+        async function submitAnnouncement() {
+            if (!adminPasswordSession) return;
+            const title = document.getElementById("annTitle").value.trim() || "Зарлал";
+            const description = document.getElementById("annText").value.trim();
+            const statusEl = document.getElementById("annStatusMsg");
+            const btn = document.getElementById("annSubmitBtn");
+
+            if (!description && !selectedAnnImagePayload) {
+                alert("Зарын текст эсвэл зураг оруулна уу.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "⏳ Зарлал нийтэлж байна...";
+            statusEl.classList.add("hidden");
+
+            try {
+                const resp = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "addPost",
+                        password: adminPasswordSession,
+                        sheetName: SHEET_TABS.announcements,
+                        title: title,
+                        description: description,
+                        date: new Date().toISOString().split("T")[0],
+                        author: window.__currentUser ? window.__currentUser.name : "Админ",
+                        imageFile: selectedAnnImagePayload,
+                        imageFallbackDataUrl: selectedAnnImageFallback
+                    })
+                });
+                const res = await resp.json();
+                statusEl.textContent = (res.success ? "✅ " : "❌ ") + (res.message || "");
+                statusEl.className = `text-xs font-semibold text-center ${res.success ? "text-emerald-600" : "text-rose-600"}`;
+                statusEl.classList.remove("hidden");
+                if (res.success) {
+                    document.getElementById("annTitle").value = "";
+                    document.getElementById("annText").value = "";
+                    clearAnnImage();
+                    await loadAll(false);
+                }
+            } catch (e) {
+                statusEl.textContent = "❌ Сүлжээний алдаа: " + e.message;
+                statusEl.className = "text-xs font-semibold text-center text-rose-600";
+                statusEl.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "📢 Зарлал нийтлэх";
+            }
+        }
+
+        function renderAdminAnnList() {
+            const container = document.getElementById("adminAnnList");
+            if (!container) return;
+            const rows = (appData.announcements && appData.announcements.data) ? appData.announcements.data : [];
+            const headers = (appData.announcements && appData.announcements.headers) ? appData.announcements.headers : [];
+
+            if (rows.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs bg-slate-50 rounded-xl border border-dashed">Одоогоор зарлал алга байна.</div>`;
+                return;
+            }
+
+            container.innerHTML = rows.slice().reverse().map(row => {
+                const post = extractPostFields(row, headers);
+                return `
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex gap-3 items-start shadow-sm">
+                        ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" class="w-16 h-16 object-cover rounded-lg border shrink-0">` : `<div class="w-16 h-16 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">📢</div>`}
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <h5 class="font-bold text-blue-950 text-xs truncate">${escapeHtml(post.title)}</h5>
+                                <button onclick="deleteAdminRow('announcements', ${row.__rowNumber})" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold px-2 py-1 rounded-md shrink-0">🗑️ Устгах</button>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(post.description)}</p>
+                            ${post.date ? `<span class="text-[10px] text-slate-400 mt-1 block">📅 ${escapeHtml(post.date)}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ----- Нүүр зураг солих ----- */
+        async function handleCoverImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const dataUrl = e.target.result;
+                selectedCoverPayload = {
+                    name: file.name,
+                    mimeType: file.type || "image/jpeg",
+                    base64: dataUrl.split(",")[1]
+                };
+                selectedCoverFallback = await compressImageToDataUrl(file);
+                document.getElementById("coverNewPreview").src = dataUrl;
+                document.getElementById("coverFileName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+                document.getElementById("coverPreviewBox").classList.remove("hidden");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearCoverImage() {
+            selectedCoverPayload = null;
+            selectedCoverFallback = null;
+            document.getElementById("coverImageInput").value = "";
+            document.getElementById("coverPreviewBox").classList.add("hidden");
+        }
+
+        async function submitCoverPhoto() {
+            if (!adminPasswordSession) return;
+            const urlVal = document.getElementById("coverUrlInput").value.trim();
+            const statusEl = document.getElementById("coverStatusMsg");
+            const btn = document.getElementById("coverSubmitBtn");
+
+            if (!selectedCoverPayload && !urlVal) {
+                alert("Компьютероос зураг сонгох эсвэл зургийн линк оруулна уу.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "⏳ Нүүр зураг хадгалж байна...";
+            statusEl.classList.add("hidden");
+
+            try {
+                const resp = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "saveCover",
+                        settingKey: "coverImage",
+                        password: adminPasswordSession,
+                        imageUrl: urlVal,
+                        imageFile: selectedCoverPayload,
+                        imageFallbackDataUrl: selectedCoverFallback
+                    })
+                });
+                const res = await resp.json();
+                statusEl.textContent = (res.success ? "✅ " : "❌ ") + (res.message || "");
+                statusEl.className = `text-xs font-semibold text-center ${res.success ? "text-emerald-600" : "text-rose-600"}`;
+                statusEl.classList.remove("hidden");
+                if (res.success && res.coverUrl) {
+                    appSettings.coverImage = res.coverUrl;
+                    applySiteImages();
+                    document.getElementById("coverUrlInput").value = "";
+                    clearCoverImage();
+                }
+            } catch (e) {
+                statusEl.textContent = "❌ Сүлжээний алдаа: " + e.message;
+                statusEl.className = "text-xs font-semibold text-center text-rose-600";
+                statusEl.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "💾 Нүүр зураг солих";
+            }
+        }
+
+        /* ----- Лого зураг солих ----- */
+        async function handleLogoImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const dataUrl = e.target.result;
+                selectedLogoPayload = {
+                    name: file.name,
+                    mimeType: file.type || "image/png",
+                    base64: dataUrl.split(",")[1]
+                };
+                selectedLogoFallback = await compressImageToDataUrl(file);
+                document.getElementById("logoFileName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+                document.getElementById("logoPreviewBox").classList.remove("hidden");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearLogoImage() {
+            selectedLogoPayload = null;
+            selectedLogoFallback = null;
+            document.getElementById("logoImageInput").value = "";
+            document.getElementById("logoPreviewBox").classList.add("hidden");
+        }
+
+        async function submitLogoPhoto() {
+            if (!adminPasswordSession) return;
+            const urlVal = document.getElementById("logoUrlInput").value.trim();
+            const statusEl = document.getElementById("logoStatusMsg");
+            const btn = document.getElementById("logoSubmitBtn");
+
+            if (!selectedLogoPayload && !urlVal) {
+                alert("Компьютероос лого сонгох эсвэл зургийн линк оруулна уу.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "⏳ Лого хадгалж байна...";
+            statusEl.classList.add("hidden");
+
+            try {
+                const resp = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "saveCover",
+                        settingKey: "logoImage",
+                        password: adminPasswordSession,
+                        imageUrl: urlVal,
+                        imageFile: selectedLogoPayload,
+                        imageFallbackDataUrl: selectedLogoFallback
+                    })
+                });
+                const res = await resp.json();
+                statusEl.textContent = (res.success ? "✅ " : "❌ ") + (res.message || "");
+                statusEl.className = `text-xs font-semibold text-center ${res.success ? "text-emerald-600" : "text-rose-600"}`;
+                statusEl.classList.remove("hidden");
+                if (res.success && res.coverUrl) {
+                    appSettings.logoImage = res.coverUrl;
+                    applySiteImages();
+                    document.getElementById("logoUrlInput").value = "";
+                    clearLogoImage();
+                }
+            } catch (e) {
+                statusEl.textContent = "❌ Сүлжээний алдаа: " + e.message;
+                statusEl.className = "text-xs font-semibold text-center text-rose-600";
+                statusEl.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "💾 Лого зураг солих";
+            }
+        }
+
+        /* ----- Хэн нэвтэрсэн цонх ----- */
+        async function loadLoginLogs() {
+            if (!adminPasswordSession) return;
+            const wrap = document.getElementById("adminLoginsTableWrap");
+            wrap.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">⏳ Нэвтрэлтийн бүртгэл татаж байна...</div>`;
+
+            try {
+                const resp = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "getLogins", password: adminPasswordSession })
+                });
+                const res = await resp.json();
+                if (res.success) {
+                    loginLogsData = res.logins || [];
+                    document.getElementById("loginCountBadge").textContent = loginLogsData.length;
+                    renderLoginsTable();
+                } else {
+                    wrap.innerHTML = `<div class="p-6 text-center text-rose-600 text-sm">❌ ${escapeHtml(res.message || "Алдаа гарлаа")}</div>`;
+                }
+            } catch (e) {
+                wrap.innerHTML = `<div class="p-6 text-center text-rose-600 text-sm">❌ Сүлжээний алдаа гарлаа. Apps Script шинэчилж Deploy хийсэн эсэхээ шалгана уу.</div>`;
+            }
+        }
+
+        function renderLoginsTable() {
+            const wrap = document.getElementById("adminLoginsTableWrap");
+            const q = (document.getElementById("loginSearchInput").value || "").trim().toLowerCase();
+
+            const filtered = loginLogsData
+                .slice()
+                .reverse()
+                .filter(item => {
+                    if (!q) return true;
+                    return (
+                        item.name.toLowerCase().includes(q) ||
+                        item.org.toLowerCase().includes(q) ||
+                        item.pos.toLowerCase().includes(q) ||
+                        item.time.toLowerCase().includes(q)
+                    );
+                });
+
+            if (filtered.length === 0) {
+                wrap.innerHTML = `<div class="p-10 text-center text-slate-400 text-sm">📭 Одоогоор нэвтэрсэн бүртгэл алга байна.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = `
+                <div class="overflow-x-auto max-h-[540px]">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-slate-100 sticky top-0">
+                            <tr>
+                                <th class="p-3 text-left font-bold text-slate-700 w-12">№</th>
+                                <th class="p-3 text-left font-bold text-slate-700">Огноо, цаг</th>
+                                <th class="p-3 text-left font-bold text-slate-700">Овог нэр</th>
+                                <th class="p-3 text-left font-bold text-slate-700">Байгууллага</th>
+                                <th class="p-3 text-left font-bold text-slate-700">Албан тушаал</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${filtered.map((item, idx) => `
+                                <tr class="border-t hover:bg-slate-50">
+                                    <td class="p-3 text-slate-400 font-semibold">${filtered.length - idx}</td>
+                                    <td class="p-3 text-xs text-slate-500 whitespace-nowrap">🕒 ${escapeHtml(item.time)}</td>
+                                    <td class="p-3 font-bold text-blue-950">${escapeHtml(item.name)}</td>
+                                    <td class="p-3 text-slate-700">${escapeHtml(item.org)}</td>
+                                    <td class="p-3"><span class="bg-blue-50 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded-full">${escapeHtml(item.pos)}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        /* ----- Бусад цэс рүү мэдээлэл оруулах ----- */
+        async function handleAdminImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+                alert("Зургийн хэмжээ 10MB-аас ихгүй байх ёстой.");
+                event.target.value = "";
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const dataUrl = e.target.result;
+                selectedImagePayload = {
+                    name: file.name,
+                    mimeType: file.type || "image/jpeg",
+                    base64: dataUrl.split(",")[1]
+                };
+                selectedImageFallback = await compressImageToDataUrl(file);
+                document.getElementById("postImagePreview").src = dataUrl;
+                document.getElementById("postImageName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+                document.getElementById("postImagePreviewBox").classList.remove("hidden");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearAdminImage() {
+            selectedImagePayload = null;
+            selectedImageFallback = null;
+            document.getElementById("postImageInput").value = "";
+            document.getElementById("postImagePreviewBox").classList.add("hidden");
+        }
+
+        function handleAdminFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 8 * 1024 * 1024) {
+                alert("Файлын хэмжээ 8MB-аас ихгүй байх ёстой.");
+                event.target.value = "";
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedAttachmentPayload = {
+                    name: file.name,
+                    mimeType: file.type || "application/octet-stream",
+                    base64: e.target.result.split(",")[1]
+                };
+                document.getElementById("postFileName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+                document.getElementById("postFilePreviewBox").classList.remove("hidden");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearAdminAttachment() {
+            selectedAttachmentPayload = null;
+            document.getElementById("postFileInput").value = "";
+            document.getElementById("postFilePreviewBox").classList.add("hidden");
+        }
+
+        function showAdminStatus(msg, isError = false) {
+            const el = document.getElementById("adminStatusMsg");
+            el.textContent = msg;
+            el.className = `text-xs font-semibold text-center ${isError ? "text-rose-600" : "text-emerald-600"}`;
+            el.classList.remove("hidden");
+        }
+
+        async function submitAdminPost() {
+            if (!adminPasswordSession) return;
+
+            const tabKey = document.getElementById("adminTargetTab").value;
+            const title = document.getElementById("postTitle").value.trim();
+            const description = document.getElementById("postDescription").value.trim();
+            const link = document.getElementById("postLink").value.trim();
+            const date = document.getElementById("postDate").value || new Date().toISOString().split("T")[0];
+
+            if (!title && !description && !selectedImagePayload && !selectedAttachmentPayload && !link) {
+                alert("Хамгийн багадаа гарчиг эсвэл мэдээлэл оруулна уу.");
+                return;
+            }
+
+            const btn = document.getElementById("adminSubmitBtn");
+            btn.disabled = true;
+            btn.textContent = (selectedImagePayload || selectedAttachmentPayload)
+                ? "⏳ Зураг/файл хуулж, нийтэлж байна..."
+                : "⏳ Хадгалж байна...";
+            document.getElementById("adminStatusMsg").classList.add("hidden");
+
+            try {
+                const resp = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "addPost",
+                        password: adminPasswordSession,
+                        sheetName: SHEET_TABS[tabKey],
+                        title: title,
+                        description: description,
+                        link: link,
+                        date: date,
+                        author: window.__currentUser ? window.__currentUser.name : "Админ",
+                        imageFile: selectedImagePayload,
+                        imageFallbackDataUrl: selectedImageFallback,
+                        attachmentFile: selectedAttachmentPayload
+                    })
+                });
+                const res = await resp.json();
+                if (res.success) {
+                    showAdminStatus("✅ " + (res.message || "Амжилттай нийтлэгдлээ!"));
+                    document.getElementById("postTitle").value = "";
+                    document.getElementById("postDescription").value = "";
+                    document.getElementById("postLink").value = "";
+                    clearAdminImage();
+                    clearAdminAttachment();
+                    await loadAll(false);
+                } else {
+                    showAdminStatus("❌ " + (res.message || "Алдаа гарлаа"), true);
+                }
+            } catch (e) {
+                showAdminStatus("❌ Сүлжээний алдаа: " + e.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "🚀 Нийтлэх ба Sheet-д хадгалах";
+            }
+        }
+
+        function renderAdminRowsTable() {
+            const tabKey = document.getElementById("adminTargetTab").value;
+            const sheetObj = appData[tabKey] || { headers: [], data: [] };
+            const rows = sheetObj.data || [];
+            const headers = sheetObj.headers || [];
+            const container = document.getElementById("adminRowsList");
+            document.getElementById("adminRowCount").textContent = `${rows.length} мэдээлэл`;
+
+            if (rows.length === 0) {
+                container.innerHTML = `<div class="p-10 text-center text-slate-400 text-sm bg-slate-50 rounded-2xl border border-dashed">Энэ хэсэгт одоогоор мэдээлэл алга байна. Зүүн талын формоос шууд нэмнэ үү!</div>`;
+                return;
+            }
+
+            container.innerHTML = rows.slice().reverse().map(row => {
+                const post = extractPostFields(row, headers);
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex gap-4 items-start">
+                        ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" class="w-20 h-20 object-cover rounded-xl border shrink-0 bg-white">` : `<div class="w-20 h-20 rounded-xl bg-blue-100/60 text-blue-800 flex items-center justify-center text-2xl shrink-0">📄</div>`}
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-bold text-blue-950 text-sm truncate">${escapeHtml(post.title)}</h4>
+                                <button onclick="deleteAdminRow('${tabKey}', ${row.__rowNumber})" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 transition">🗑️ Устгах</button>
+                            </div>
+                            ${post.description ? `<p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(post.description)}</p>` : ''}
+                            <div class="flex flex-wrap gap-2 mt-2 text-[11px] text-slate-500">
+                                ${post.date ? `<span>📅 ${escapeHtml(post.date)}</span>` : ''}
+                                ${renderFileActionBtn(post.fileUrl, true)}
+                                ${post.linkUrl ? `<a href="${escapeHtml(post.linkUrl)}" target="_blank" class="text-blue-700 font-semibold hover:underline">🔗 Линк</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function deleteAdminRow(tabKey, rowNumber) {
+            if (!confirm("Та энэ мэдээллийг устгахдаа итгэлтэй байна уу?")) return;
+
+            try {
+                const resp = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "deleteRow",
+                        password: adminPasswordSession,
+                        sheetName: SHEET_TABS[tabKey],
+                        rowIndex: rowNumber
+                    })
+                });
+                const res = await resp.json();
+                if (res.success) {
+                    await loadAll(false);
+                } else {
+                    alert("Алдаа: " + res.message);
+                }
+            } catch (e) {
+                alert("Сүлжээний алдаа гарлаа.");
+            }
+        }
         
         window.addEventListener("DOMContentLoaded", () => {
-            // Хуудсыг нээхэд шууд нэвтрэх хэсгийг харуулж, бусад хэсгийг нууна
             document.getElementById("loginOverlay").style.display = "flex";
             document.getElementById("mainHeader").classList.add("hidden");
             document.getElementById("mainContent").classList.add("hidden");
+            preloadSiteImages();
         });
     </script>
 </body>
-</html> 
+</html>
