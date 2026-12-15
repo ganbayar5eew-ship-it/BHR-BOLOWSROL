@@ -111,7 +111,7 @@
                 <h3 class="text-lg font-extrabold text-blue-950 flex items-center gap-2">🔐 Админ эрхээр нэвтрэх</h3>
                 <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
             </div>
-            <p class="text-xs text-slate-500 mb-4">Нүүр зураг, лого солих, зарлал, мэдээлэл оруулах болон нэвтэрсэн хүмүүсийг харахын тулд нууц үгээ хийнэ үү.</p>
+            <p class="text-xs text-slate-500 mb-4">Нүүр зураг, лого солих, зарлал, PDF болон мэдээлэл оруулахын тулд нууц үгээ хийнэ үү.</p>
             <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') verifyAdminLogin()" placeholder="Админ нууц үг..." class="w-full p-3 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-800 mb-3">
             <p id="adminLoginError" class="text-xs text-rose-600 font-semibold mb-3 hidden"></p>
             <button id="adminLoginSubmitBtn" onclick="verifyAdminLogin()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 rounded-xl text-sm transition">Нэвтрэх</button>
@@ -121,6 +121,23 @@
     <!-- Зураг томруулж харах Modal -->
     <div id="imagePreviewModal" onclick="this.classList.add('hidden'); this.classList.remove('flex')" class="fixed inset-0 z-[99999] hidden items-center justify-center bg-black/85 p-4 cursor-pointer">
         <img id="modalFullImage" src="" alt="Томруулсан зураг" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl">
+    </div>
+
+    <!-- PDF Унших & Татах Modal -->
+    <div id="pdfViewerModal" class="fixed inset-0 z-[99999] hidden items-center justify-center bg-slate-900/85 backdrop-blur-sm p-3 md:p-6">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden animate-fade">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b bg-slate-50">
+                <h3 id="pdfModalTitle" class="font-bold text-blue-950 text-sm md:text-base truncate">📄 PDF баримт</h3>
+                <div class="flex items-center gap-2">
+                    <a id="pdfModalOpenTab" href="#" target="_blank" rel="noopener noreferrer" class="bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">↗️ Шинэ цонхоор</a>
+                    <a id="pdfModalDownload" href="#" download="document.pdf" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">⬇️ Татах</a>
+                    <button onclick="closePdfModal()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-3 py-2 rounded-xl transition">✕ Хаах</button>
+                </div>
+            </div>
+            <div class="flex-1 bg-slate-200 relative">
+                <iframe id="pdfModalFrame" src="" class="w-full h-full border-0"></iframe>
+            </div>
+        </div>
     </div>
 
     <header id="mainHeader" class="sticky top-0 z-50 glass-nav px-6 py-3 hidden">
@@ -146,7 +163,7 @@
             </div>
         </div>
         <div class="max-w-7xl mx-auto mt-3 flex gap-1 overflow-x-auto scrollbar-none pb-1">
-            <button onclick="navigateTo('tab1')" id="nav-tab1" class="nav-btn active whitespace-nowrap">📂 Танилцуулга</button>
+            <button onclick="navigateTo('tab1')" id="nav-tab1" class="nav-btn active whitespace-nowrap">🏠 Нүүр • Танилцуулга</button>
             <button onclick="navigateTo('announcements')" id="nav-announcements" class="nav-btn whitespace-nowrap">📢 Зарлал</button>
             <button onclick="navigateTo('tab2')" id="nav-tab2" class="nav-btn whitespace-nowrap">📂 Зөвлөмж</button>
             <button onclick="navigateTo('tab3')" id="nav-tab3" class="nav-btn whitespace-nowrap">📂 Холбоосууд</button>
@@ -158,31 +175,34 @@
     </header>
 
     <main id="mainContent" class="max-w-7xl mx-auto px-4 py-6 pb-24 hidden">
-        <!-- Сайтын нүүр зураг (Зураг бүтэн харагдах цэвэрхэн баннер + доод мэндчилгээний мөр) -->
-        <div class="hero-banner w-full mb-8">
-            <div class="relative w-full bg-sky-100">
-                <img id="heroCoverImg"
-                     src="cover.jpg"
-                     onerror="this.style.display='none'"
-                     alt="Баянхонгор Боловсролын Газар" class="w-full h-auto max-h-[460px] object-cover object-center block">
-            </div>
-            <div class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-900 px-6 md:px-10 py-5 text-white flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <span class="bg-amber-400 text-blue-950 text-[10px] font-black px-2.5 py-0.5 rounded-full inline-block mb-1.5">🏆 АЛБАН ЁСНЫ ЦАХИМ ПЛАТФОРМ</span>
-                    <h1 class="text-2xl md:text-3xl font-black leading-tight" id="welcomeUser">Сайн байна уу!</h1>
-                    <p class="text-blue-100 text-xs md:text-sm mt-1">Багш, сурагч, эцэг эх, асран хамгаалагч, харгалзан дэмжигч бүхний нэгдсэн платформ.</p>
+        <!-- ЗӨВХӨН НҮҮР ХУУДАС (tab1) ДЭЭР ХАРАГДАХ ХЭСЭГ: Нүүр зураг + Шуурхай зарлал -->
+        <div id="homeOnlySection">
+            <div class="hero-banner w-full mb-8">
+                <div class="relative w-full bg-sky-100">
+                    <img id="heroCoverImg"
+                         src="cover.jpg"
+                         onerror="this.style.display='none'"
+                         alt="Баянхонгор Боловсролын Газар" class="w-full h-auto max-h-[460px] object-cover object-center block">
+                </div>
+                <div class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-900 px-6 md:px-10 py-5 text-white flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="bg-amber-400 text-blue-950 text-[10px] font-black px-2.5 py-0.5 rounded-full inline-block mb-1.5">🏆 АЛБАН ЁСНЫ ЦАХИМ ПЛАТФОРМ</span>
+                        <h1 class="text-2xl md:text-3xl font-black leading-tight" id="welcomeUser">Сайн байна уу!</h1>
+                        <p class="text-blue-100 text-xs md:text-sm mt-1">Багш, сурагч, эцэг эх, асран хамгаалагч, харгалзан дэмжигч бүхний нэгдсэн платформ.</p>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Шуурхай зарлалын хэсэг -->
-        <div id="announcementBanner" class="mb-8 hidden"></div>
+            <!-- Шуурхай зарлалын хэсэг (Зөвхөн нүүр хэсэгт харагдана) -->
+            <div id="announcementBanner" class="mb-8 hidden"></div>
+        </div>
 
         <div id="loadingIndicator" class="text-center py-12 hidden">
             <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-950 border-t-transparent mb-2"></div>
             <p class="text-slate-500">Мэдээлэл татаж байна...</p>
         </div>
 
+        <!-- Тус тусын цонхнууд (өөр цонх руу ороход зөвхөн тухайн цонх л харагдана) -->
         <div id="tab1-page" class="page-content hidden animate-fade"></div>
         <div id="announcements-page" class="page-content hidden animate-fade"></div>
         <div id="tab2-page" class="page-content hidden animate-fade"></div>
@@ -208,7 +228,7 @@
                     <div>
                         <span class="bg-amber-100 text-amber-800 text-[11px] font-black px-3 py-1 rounded-full">⚙️ АДМИН УДИРДЛАГА</span>
                         <h2 class="text-2xl font-black text-blue-950 mt-2">Админ удирдлагын цонх</h2>
-                        <p class="text-sm text-slate-500">Зарлал, нүүр зураг, лого, мэдээлэл оруулах болон нэвтэрсэн хүмүүсийг хянана.</p>
+                        <p class="text-sm text-slate-500">Зарлал, нүүр зураг, лого, олон PDF файл, мэдээлэл оруулах хэсэг.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="switchAdminSubTab('quick')" id="adminSubBtn-quick" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-900 text-white transition">📢 Зарлал & Зураг/Лого</button>
@@ -223,8 +243,8 @@
                     <!-- Зүүн тал: Шууд Зарлал -->
                     <div class="lg:col-span-6 space-y-6">
                         <div class="bg-amber-50/70 p-6 rounded-2xl border border-amber-200 space-y-4">
-                            <h3 class="font-bold text-amber-950 text-lg flex items-center gap-2">📢 Зарлал оруулах (Текст + Зураг)</h3>
-                            <p class="text-xs text-amber-800">Оруулсан зарлал сайтын дээд хэсэгт бүх хүнд шууд харагдана.</p>
+                            <h3 class="font-bold text-amber-950 text-lg flex items-center gap-2">📢 Зарлал оруулах (Текст + Зураг + PDF)</h3>
+                            <p class="text-xs text-amber-800">Оруулсан зарлал зөвхөн Нүүр хуудсан дээр болон Зарлал цэсэнд харагдана.</p>
 
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Зарын гарчиг (сонголтоор)</label>
@@ -248,6 +268,13 @@
                                 </div>
                             </div>
 
+                            <!-- Заранд олон PDF/файл хавсаргах -->
+                            <div class="bg-white p-4 rounded-xl border border-dashed border-indigo-300">
+                                <label class="block text-xs font-bold text-indigo-900 mb-2">📎 Заранд PDF / Файл хавсаргах (Олныг сонгож болно)</label>
+                                <input type="file" id="annFilesInput" multiple onchange="handleMultiFileSelect(event, 'ann')" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                                <div id="annFilesList" class="mt-2 space-y-1.5"></div>
+                            </div>
+
                             <button id="annSubmitBtn" onclick="submitAnnouncement()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:shadow-lg text-white font-bold py-3.5 rounded-xl text-sm transition">
                                 📢 Зарлал нийтлэх
                             </button>
@@ -262,7 +289,6 @@
 
                     <!-- Баруун тал: Нүүр зураг болон Лого солих -->
                     <div class="lg:col-span-6 space-y-6">
-                        <!-- 1. Нүүр зураг солих -->
                         <div class="bg-blue-50/70 p-6 rounded-2xl border border-blue-200 space-y-4">
                             <h3 class="font-bold text-blue-950 text-lg flex items-center gap-2">🖼️ Сайтын нүүр зураг (Баннер) солих</h3>
                             <p class="text-xs text-blue-800">Ямар ч зураг сонгоод хадгалахад сайтын нүүр зураг бүх хүнд шууд солигдоно.</p>
@@ -292,7 +318,6 @@
                             <p id="coverStatusMsg" class="text-xs font-semibold text-center hidden"></p>
                         </div>
 
-                        <!-- 2. Лого зураг солих -->
                         <div class="bg-indigo-50/70 p-6 rounded-2xl border border-indigo-200 space-y-4">
                             <h3 class="font-bold text-indigo-950 text-lg flex items-center gap-2">🏛️ Сайтын лого солих</h3>
                             <p class="text-xs text-indigo-800">Дээд цэс болон нэвтрэх цонхны бөөрөнхий логог эндээс хүссэн үедээ солино.</p>
@@ -318,15 +343,15 @@
                     </div>
                 </div>
 
-                <!-- Дэд цонх 2: Бусад цэс рүү мэдээлэл, зураг, файл оруулах -->
+                <!-- Дэд цонх 2: Бусад цэс рүү мэдээлэл, зураг, олон PDF файл оруулах -->
                 <div id="adminSub-publish" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <div class="lg:col-span-5 bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
-                        <h3 class="font-bold text-blue-950 text-lg">➕ Цэс рүү мэдээлэл нийтлэх</h3>
+                        <h3 class="font-bold text-blue-950 text-lg">➕ Цэс рүү мэдээлэл, PDF оруулах</h3>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">1. Аль хэсэг рүү оруулах вэ?</label>
                             <select id="adminTargetTab" onchange="renderAdminRowsTable()" class="w-full p-3 border border-slate-200 rounded-xl bg-white font-semibold text-sm focus:outline-none focus:border-blue-800">
-                                <option value="tab1">📂 Танилцуулга (Зураг, мэдээлэл)</option>
+                                <option value="tab1">🏠 Танилцуулга (Зураг, мэдээлэл)</option>
                                 <option value="tab2">📂 Зөвлөмж</option>
                                 <option value="tab3">📂 Холбоосууд</option>
                                 <option value="tab4">📂 Цахим хичээл</option>
@@ -336,12 +361,12 @@
 
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">2. Гарчиг <span class="text-rose-500">*</span></label>
-                            <input type="text" id="postTitle" placeholder="Жишээ: Боловсролын газрын танилцуулга..." class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-800">
+                            <input type="text" id="postTitle" placeholder="Жишээ: Боловсролын газрын журам, зөвлөмж..." class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-800">
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">3. Дэлгэрэнгүй мэдээлэл / Тайлбар</label>
-                            <textarea id="postDescription" rows="4" placeholder="Танилцуулга, мэдээллийн агуулгаа энд бичнэ үү..." class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-800 resize-y"></textarea>
+                            <textarea id="postDescription" rows="4" placeholder="Мэдээллийн агуулгаа энд бичнэ үү..." class="w-full p-3 border border-slate-200 rounded-xl bg-white text-sm focus:outline-none focus:border-blue-800 resize-y"></textarea>
                         </div>
 
                         <div class="bg-white p-4 rounded-2xl border border-dashed border-blue-300">
@@ -356,13 +381,12 @@
                             </div>
                         </div>
 
+                        <!-- ОЛОН PDF БОЛОН ФАЙЛ ХАВСАРГАХ ХЭСЭГ -->
                         <div class="bg-white p-4 rounded-2xl border border-dashed border-indigo-300">
-                            <label class="block text-xs font-bold text-indigo-900 uppercase mb-2">📎 5. Файл хавсаргах (PDF, Word, Excel, PPT)</label>
-                            <input type="file" id="postFileInput" onchange="handleAdminFileSelect(event)" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
-                            <div id="postFilePreviewBox" class="mt-2 hidden flex items-center justify-between text-xs bg-slate-100 px-3 py-2 rounded-lg">
-                                <span id="postFileName" class="truncate text-slate-700 font-medium"></span>
-                                <button type="button" onclick="clearAdminAttachment()" class="text-rose-600 font-bold ml-2">✕ Болих</button>
-                            </div>
+                            <label class="block text-xs font-bold text-indigo-900 uppercase mb-1">📎 5. PDF болон Файл хавсаргах (Олныг зэрэг оруулж болно)</label>
+                            <p class="text-[11px] text-slate-400 mb-2">Хэдэн ч PDF, Word, Excel файл сонгоод нэмэх боломжтой (файл тус бүр 10MB хүртэл).</p>
+                            <input type="file" id="postFileInput" multiple onchange="handleMultiFileSelect(event, 'post')" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                            <div id="postFilesList" class="mt-2.5 space-y-1.5"></div>
                         </div>
 
                         <div>
@@ -438,13 +462,15 @@
         let viewModes = { tab1: "card", tab2: "card", tab3: "card", tab4: "card", tab5: "card", announcements: "card" };
         let autoRefreshInterval;
         let adminPasswordSession = null;
+        let currentPageId = "tab1";
 
         let selectedImagePayload = null;
         let selectedImageFallback = null;
-        let selectedAttachmentPayload = null;
+        let selectedPostFiles = []; // Олон файл хадгалах жагсаалт
 
         let selectedAnnImagePayload = null;
         let selectedAnnImageFallback = null;
+        let selectedAnnFiles = []; // Заранд олон файл хадгалах жагсаалт
 
         let selectedCoverPayload = null;
         let selectedCoverFallback = null;
@@ -453,6 +479,7 @@
         let selectedLogoFallback = null;
 
         let loginLogsData = [];
+        let activePdfBlobUrl = null;
 
         function compressImageToDataUrl(file, maxChars = 44000, usePng = false) {
             return new Promise((resolve) => {
@@ -492,6 +519,59 @@
                 reader.onerror = () => resolve(null);
                 reader.readAsDataURL(file);
             });
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result.split(",")[1]);
+                reader.onerror = () => reject(new Error("Файл уншихад алдаа гарлаа"));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Том PDF болон бусад файлыг 450KB хэсгүүдээр найдвартай хуулах
+        async function uploadSingleFileChunked(file, onProgressText) {
+            const base64 = await readFileAsBase64(file);
+            let mime = file.type || "";
+            if (!mime && file.name.toLowerCase().endsWith(".pdf")) {
+                mime = "application/pdf";
+            }
+            if (!mime) mime = "application/octet-stream";
+
+            const fileId = "F" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+            const chunkSize = 450000; // 450,000 тэмдэгт (яг 10 мөр x 45,000)
+            const totalChunks = Math.max(1, Math.ceil(base64.length / chunkSize));
+            let partStartIndex = 0;
+            let finalFileRef = "";
+
+            for (let c = 0; c < totalChunks; c++) {
+                const slice = base64.substring(c * chunkSize, (c + 1) * chunkSize);
+                if (onProgressText) {
+                    const pct = Math.round(((c + 1) / totalChunks) * 100);
+                    onProgressText(`${file.name} (${pct}%)`);
+                }
+                const resp = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "uploadFileChunk",
+                        password: adminPasswordSession,
+                        fileId: fileId,
+                        partStartIndex: partStartIndex,
+                        fileName: file.name,
+                        mimeType: mime,
+                        chunkData: slice
+                    })
+                });
+                const res = await resp.json();
+                if (!res.success) {
+                    throw new Error(res.message || `${file.name} хуулахад алдаа гарлаа`);
+                }
+                partStartIndex = res.nextPartIndex;
+                finalFileRef = res.fileRef;
+            }
+            return finalFileRef;
         }
 
         function parseCSV(csvText) {
@@ -657,11 +737,22 @@
             );
         }
 
-        async function downloadSheetFile(fileId, fileName, btnEl) {
+        function closePdfModal() {
+            const modal = document.getElementById("pdfViewerModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.getElementById("pdfModalFrame").src = "";
+            if (activePdfBlobUrl) {
+                URL.revokeObjectURL(activePdfBlobUrl);
+                activePdfBlobUrl = null;
+            }
+        }
+
+        async function downloadOrPreviewSheetFile(fileId, fileName, btnEl) {
             const origText = btnEl ? btnEl.innerHTML : "";
             if (btnEl) {
                 btnEl.disabled = true;
-                btnEl.innerHTML = "⏳ Татаж байна...";
+                btnEl.innerHTML = "⏳ Ачаалж байна...";
             }
             try {
                 const resp = await fetch(`${APPS_SCRIPT_URL}?getFile=${encodeURIComponent(fileId)}&t=${Date.now()}`);
@@ -670,22 +761,42 @@
                     alert("Файл татаж чадсангүй: " + (res.message || "Алдаа"));
                     return;
                 }
+                const actualName = res.name || fileName || "file";
+                const isPdf = actualName.toLowerCase().endsWith(".pdf") || (res.mimeType && res.mimeType.includes("pdf"));
+                const mime = isPdf ? "application/pdf" : (res.mimeType || "application/octet-stream");
+
                 const byteChars = atob(res.base64);
                 const byteNumbers = new Array(byteChars.length);
                 for (let i = 0; i < byteChars.length; i++) {
                     byteNumbers[i] = byteChars.charCodeAt(i);
                 }
-                const blob = new Blob([new Uint8Array(byteNumbers)], { type: res.mimeType || "application/octet-stream" });
+                const blob = new Blob([new Uint8Array(byteNumbers)], { type: mime });
                 const blobUrl = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = blobUrl;
-                a.download = res.name || fileName || "file";
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+                if (isPdf) {
+                    if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
+                    activePdfBlobUrl = blobUrl;
+                    document.getElementById("pdfModalTitle").textContent = "📄 " + actualName;
+                    document.getElementById("pdfModalFrame").src = blobUrl;
+                    document.getElementById("pdfModalOpenTab").href = blobUrl;
+                    const dlLink = document.getElementById("pdfModalDownload");
+                    dlLink.href = blobUrl;
+                    dlLink.download = actualName;
+
+                    const modal = document.getElementById("pdfViewerModal");
+                    modal.classList.remove("hidden");
+                    modal.classList.add("flex");
+                } else {
+                    const a = document.createElement("a");
+                    a.href = blobUrl;
+                    a.download = actualName;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                }
             } catch (e) {
-                alert("Файл татахад алдаа гарлаа: " + e.message);
+                alert("Файл нээхэд алдаа гарлаа: " + e.message);
             } finally {
                 if (btnEl) {
                     btnEl.disabled = false;
@@ -694,24 +805,29 @@
             }
         }
 
-        function renderFileActionBtn(fileUrl, compact = false) {
-            if (!fileUrl) return "";
-            if (isSheetFileUrl(fileUrl)) {
-                const parts = fileUrl.replace("sheetfile://", "").split("|");
-                const fid = parts[0] || "";
-                const fname = parts[1] || "Файл";
-                const cls = compact
-                    ? "text-indigo-700 font-semibold hover:underline cursor-pointer"
-                    : "inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer";
-                return `<button type="button" data-fid="${escapeHtml(fid)}" data-fname="${escapeHtml(fname)}" onclick="downloadSheetFile(this.getAttribute('data-fid'), this.getAttribute('data-fname'), this)" class="${cls}">📄 ${compact ? escapeHtml(fname) : "Татах: " + escapeHtml(fname)}</button>`;
-            }
-            if (fileUrl.startsWith("http://") || fileUrl.startsWith("https://")) {
-                const cls = compact
-                    ? "text-indigo-700 font-semibold hover:underline"
-                    : "inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition";
-                return `<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" class="${cls}">📄 Файл үзэх</a>`;
-            }
-            return "";
+        // Нэг буюу олон файлын холбоосыг (;; тусгаарлагчтай) бүгдийг нь товч болгож харуулах
+        function renderFileActionBtn(fileUrlStr, compact = false) {
+            if (!fileUrlStr) return "";
+            const partsList = String(fileUrlStr).split(";;").map(s => s.trim()).filter(Boolean);
+            return partsList.map(fileUrl => {
+                if (isSheetFileUrl(fileUrl)) {
+                    const parts = fileUrl.replace("sheetfile://", "").split("|");
+                    const fid = parts[0] || "";
+                    const fname = parts[1] || "Файл";
+                    const isPdf = fname.toLowerCase().endsWith(".pdf");
+                    const cls = compact
+                        ? "text-indigo-700 font-semibold hover:underline cursor-pointer"
+                        : `inline-flex items-center gap-1.5 ${isPdf ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer`;
+                    return `<button type="button" data-fid="${escapeHtml(fid)}" data-fname="${escapeHtml(fname)}" onclick="downloadOrPreviewSheetFile(this.getAttribute('data-fid'), this.getAttribute('data-fname'), this)" class="${cls}">${isPdf ? '📕' : '📄'} ${escapeHtml(fname)}</button>`;
+                }
+                if (fileUrl.startsWith("http://") || fileUrl.startsWith("https://")) {
+                    const cls = compact
+                        ? "text-indigo-700 font-semibold hover:underline"
+                        : "inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition";
+                    return `<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" class="${cls}">📄 Файл үзэх</a>`;
+                }
+                return "";
+            }).join(" ");
         }
 
         function openImageModal(src) {
@@ -743,7 +859,7 @@
             const linkObj = pick(/холбоос|линк|веб|link|url/i);
 
             let imageUrl = imgObj && isSafeUrl(imgObj.val) ? imgObj.val : "";
-            let fileUrl = fileObj && isSafeUrl(fileObj.val) ? fileObj.val : "";
+            let fileUrl = fileObj ? fileObj.val : "";
             let linkUrl = linkObj && (linkObj.val.startsWith("http://") || linkObj.val.startsWith("https://")) ? linkObj.val : "";
 
             if (!imageUrl) {
@@ -800,7 +916,8 @@
                                 ${latest.date ? `<span class="text-xs font-semibold text-amber-900">📅 ${escapeHtml(latest.date)}</span>` : ''}
                             </div>
                             ${latest.title && latest.title !== "Мэдээлэл" ? `<h3 class="text-lg md:text-xl font-extrabold text-blue-950 mb-1">${escapeHtml(latest.title)}</h3>` : ''}
-                            ${latest.description ? `<p class="text-slate-700 text-sm leading-relaxed whitespace-pre-line">${escapeHtml(latest.description)}</p>` : ''}
+                            ${latest.description ? `<p class="text-slate-700 text-sm leading-relaxed whitespace-pre-line mb-3">${escapeHtml(latest.description)}</p>` : ''}
+                            ${latest.fileUrl ? `<div class="flex flex-wrap gap-2">${renderFileActionBtn(latest.fileUrl, false)}</div>` : ''}
                         </div>
                         <button onclick="navigateTo('announcements')" class="shrink-0 bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold px-4 py-2.5 rounded-xl transition">
                             Бүх зарлал (${rows.length}) →
@@ -812,8 +929,8 @@
 
         function formatCellContent(val) {
             if (!val) return "";
-            if (isSheetFileUrl(val)) {
-                return renderFileActionBtn(val, false);
+            if (isSheetFileUrl(val) || String(val).includes("sheetfile://")) {
+                return `<div class="flex flex-wrap gap-1.5">${renderFileActionBtn(val, false)}</div>`;
             }
             if (isSafeUrl(val)) {
                 if (isImageUrl(val)) {
@@ -970,14 +1087,73 @@
             document.getElementById("dashPos").innerText = window.__currentUser.pos;
         }
         
+        // Зөвхөн Нүүр (tab1) дээр л Нүүр зураг болон Шуурхай зарлал харагдана. Бусад бүх цонх зөвхөн өөрийн мэдээллийг харуулна.
         function navigateTo(pageId) {
             if(!window.__currentUser) return;
+            currentPageId = pageId;
             document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
             const target = document.getElementById(`${pageId}-page`);
             if(target) target.classList.remove('hidden');
+
+            const homeSection = document.getElementById("homeOnlySection");
+            if (homeSection) {
+                if (pageId === "tab1") {
+                    homeSection.classList.remove("hidden");
+                } else {
+                    homeSection.classList.add("hidden");
+                }
+            }
+
             document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
             const navBtn = document.getElementById(`nav-${pageId}`);
             if(navBtn) navBtn.classList.add('active');
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /* ================= ОЛОН ФАЙЛ (PDF) СОНГОХ УДИРДЛАГА ================= */
+        function handleMultiFileSelect(event, scope) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const listArr = scope === "ann" ? selectedAnnFiles : selectedPostFiles;
+            for (const f of files) {
+                if (f.size > 10 * 1024 * 1024) {
+                    alert(`"${f.name}" файл 10MB-аас том байна. 10MB-аас бага файл сонгоно уу.`);
+                    continue;
+                }
+                const exists = listArr.some(item => item.name === f.name && item.size === f.size);
+                if (!exists) {
+                    listArr.push(f);
+                }
+            }
+            event.target.value = "";
+            renderSelectedFilesList(scope);
+        }
+
+        function removeSelectedFile(scope, index) {
+            if (scope === "ann") {
+                selectedAnnFiles.splice(index, 1);
+            } else {
+                selectedPostFiles.splice(index, 1);
+            }
+            renderSelectedFilesList(scope);
+        }
+
+        function renderSelectedFilesList(scope) {
+            const listArr = scope === "ann" ? selectedAnnFiles : selectedPostFiles;
+            const container = document.getElementById(scope === "ann" ? "annFilesList" : "postFilesList");
+            if (!container) return;
+
+            if (listArr.length === 0) {
+                container.innerHTML = "";
+                return;
+            }
+            container.innerHTML = listArr.map((f, idx) => `
+                <div class="flex items-center justify-between bg-slate-100 px-3 py-2 rounded-lg text-xs">
+                    <span class="truncate font-medium text-slate-700">${f.name.toLowerCase().endsWith('.pdf') ? '📕' : '📄'} ${escapeHtml(f.name)} (${Math.round(f.size / 1024)} KB)</span>
+                    <button type="button" onclick="removeSelectedFile('${scope}', ${idx})" class="text-rose-600 font-bold ml-2 shrink-0">✕ Устгах</button>
+                </div>
+            `).join("");
         }
 
         /* ================= АДМИН ФУНКЦҮҮД ================= */
@@ -1150,16 +1326,25 @@
             const statusEl = document.getElementById("annStatusMsg");
             const btn = document.getElementById("annSubmitBtn");
 
-            if (!description && !selectedAnnImagePayload) {
-                alert("Зарын текст эсвэл зураг оруулна уу.");
+            if (!description && !selectedAnnImagePayload && selectedAnnFiles.length === 0) {
+                alert("Зарын текст, зураг эсвэл PDF файл оруулна уу.");
                 return;
             }
 
             btn.disabled = true;
-            btn.textContent = "⏳ Зарлал нийтэлж байна...";
             statusEl.classList.add("hidden");
 
             try {
+                const uploadedRefs = [];
+                for (let i = 0; i < selectedAnnFiles.length; i++) {
+                    const f = selectedAnnFiles[i];
+                    const ref = await uploadSingleFileChunked(f, (txt) => {
+                        btn.textContent = `⏳ Файл хуулж байна (${i + 1}/${selectedAnnFiles.length}): ${txt}`;
+                    });
+                    uploadedRefs.push(ref);
+                }
+
+                btn.textContent = "⏳ Зарлал нийтэлж байна...";
                 const resp = await fetch(APPS_SCRIPT_URL, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1171,8 +1356,8 @@
                         description: description,
                         date: new Date().toISOString().split("T")[0],
                         author: window.__currentUser ? window.__currentUser.name : "Админ",
-                        imageFile: selectedAnnImagePayload,
-                        imageFallbackDataUrl: selectedAnnImageFallback
+                        imageFallbackDataUrl: selectedAnnImageFallback,
+                        fileUrlString: uploadedRefs.join(";;")
                     })
                 });
                 const res = await resp.json();
@@ -1183,10 +1368,12 @@
                     document.getElementById("annTitle").value = "";
                     document.getElementById("annText").value = "";
                     clearAnnImage();
+                    selectedAnnFiles = [];
+                    renderSelectedFilesList("ann");
                     await loadAll(false);
                 }
             } catch (e) {
-                statusEl.textContent = "❌ Сүлжээний алдаа: " + e.message;
+                statusEl.textContent = "❌ Алдаа: " + e.message;
                 statusEl.className = "text-xs font-semibold text-center text-rose-600";
                 statusEl.classList.remove("hidden");
             } finally {
@@ -1217,7 +1404,10 @@
                                 <button onclick="deleteAdminRow('announcements', ${row.__rowNumber})" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold px-2 py-1 rounded-md shrink-0">🗑️ Устгах</button>
                             </div>
                             <p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(post.description)}</p>
-                            ${post.date ? `<span class="text-[10px] text-slate-400 mt-1 block">📅 ${escapeHtml(post.date)}</span>` : ''}
+                            <div class="flex flex-wrap gap-2 mt-1.5 text-[10px] text-slate-400">
+                                ${post.date ? `<span>📅 ${escapeHtml(post.date)}</span>` : ''}
+                                ${renderFileActionBtn(post.fileUrl, true)}
+                            </div>
                         </div>
                     </div>
                 `;
@@ -1231,11 +1421,7 @@
             const reader = new FileReader();
             reader.onload = async function(e) {
                 const dataUrl = e.target.result;
-                selectedCoverPayload = {
-                    name: file.name,
-                    mimeType: file.type || "image/jpeg",
-                    base64: dataUrl.split(",")[1]
-                };
+                selectedCoverPayload = { name: file.name };
                 selectedCoverFallback = await compressImageToDataUrl(file);
                 document.getElementById("coverNewPreview").src = dataUrl;
                 document.getElementById("coverFileName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
@@ -1257,7 +1443,7 @@
             const statusEl = document.getElementById("coverStatusMsg");
             const btn = document.getElementById("coverSubmitBtn");
 
-            if (!selectedCoverPayload && !urlVal) {
+            if (!selectedCoverFallback && !urlVal) {
                 alert("Компьютероос зураг сонгох эсвэл зургийн линк оруулна уу.");
                 return;
             }
@@ -1275,7 +1461,6 @@
                         settingKey: "coverImage",
                         password: adminPasswordSession,
                         imageUrl: urlVal,
-                        imageFile: selectedCoverPayload,
                         imageFallbackDataUrl: selectedCoverFallback
                     })
                 });
@@ -1303,19 +1488,10 @@
         async function handleLogoImageSelect(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                const dataUrl = e.target.result;
-                selectedLogoPayload = {
-                    name: file.name,
-                    mimeType: file.type || "image/png",
-                    base64: dataUrl.split(",")[1]
-                };
-                selectedLogoFallback = await compressImageToDataUrl(file);
-                document.getElementById("logoFileName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
-                document.getElementById("logoPreviewBox").classList.remove("hidden");
-            };
-            reader.readAsDataURL(file);
+            selectedLogoPayload = { name: file.name };
+            selectedLogoFallback = await compressImageToDataUrl(file);
+            document.getElementById("logoFileName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+            document.getElementById("logoPreviewBox").classList.remove("hidden");
         }
 
         function clearLogoImage() {
@@ -1331,7 +1507,7 @@
             const statusEl = document.getElementById("logoStatusMsg");
             const btn = document.getElementById("logoSubmitBtn");
 
-            if (!selectedLogoPayload && !urlVal) {
+            if (!selectedLogoFallback && !urlVal) {
                 alert("Компьютероос лого сонгох эсвэл зургийн линк оруулна уу.");
                 return;
             }
@@ -1349,7 +1525,6 @@
                         settingKey: "logoImage",
                         password: adminPasswordSession,
                         imageUrl: urlVal,
-                        imageFile: selectedLogoPayload,
                         imageFallbackDataUrl: selectedLogoFallback
                     })
                 });
@@ -1394,7 +1569,7 @@
                     wrap.innerHTML = `<div class="p-6 text-center text-rose-600 text-sm">❌ ${escapeHtml(res.message || "Алдаа гарлаа")}</div>`;
                 }
             } catch (e) {
-                wrap.innerHTML = `<div class="p-6 text-center text-rose-600 text-sm">❌ Сүлжээний алдаа гарлаа. Apps Script шинэчилж Deploy хийсэн эсэхээ шалгана уу.</div>`;
+                wrap.innerHTML = `<div class="p-6 text-center text-rose-600 text-sm">❌ Сүлжээний алдаа гарлаа.</div>`;
             }
         }
 
@@ -1448,7 +1623,7 @@
             `;
         }
 
-        /* ----- Бусад цэс рүү мэдээлэл оруулах ----- */
+        /* ----- Бусад цэс рүү мэдээлэл, олон PDF файл оруулах ----- */
         async function handleAdminImageSelect(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1460,11 +1635,7 @@
             const reader = new FileReader();
             reader.onload = async function(e) {
                 const dataUrl = e.target.result;
-                selectedImagePayload = {
-                    name: file.name,
-                    mimeType: file.type || "image/jpeg",
-                    base64: dataUrl.split(",")[1]
-                };
+                selectedImagePayload = { name: file.name };
                 selectedImageFallback = await compressImageToDataUrl(file);
                 document.getElementById("postImagePreview").src = dataUrl;
                 document.getElementById("postImageName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
@@ -1478,33 +1649,6 @@
             selectedImageFallback = null;
             document.getElementById("postImageInput").value = "";
             document.getElementById("postImagePreviewBox").classList.add("hidden");
-        }
-
-        function handleAdminFileSelect(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            if (file.size > 8 * 1024 * 1024) {
-                alert("Файлын хэмжээ 8MB-аас ихгүй байх ёстой.");
-                event.target.value = "";
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                selectedAttachmentPayload = {
-                    name: file.name,
-                    mimeType: file.type || "application/octet-stream",
-                    base64: e.target.result.split(",")[1]
-                };
-                document.getElementById("postFileName").textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
-                document.getElementById("postFilePreviewBox").classList.remove("hidden");
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function clearAdminAttachment() {
-            selectedAttachmentPayload = null;
-            document.getElementById("postFileInput").value = "";
-            document.getElementById("postFilePreviewBox").classList.add("hidden");
         }
 
         function showAdminStatus(msg, isError = false) {
@@ -1523,19 +1667,27 @@
             const link = document.getElementById("postLink").value.trim();
             const date = document.getElementById("postDate").value || new Date().toISOString().split("T")[0];
 
-            if (!title && !description && !selectedImagePayload && !selectedAttachmentPayload && !link) {
-                alert("Хамгийн багадаа гарчиг эсвэл мэдээлэл оруулна уу.");
+            if (!title && !description && !selectedImageFallback && selectedPostFiles.length === 0 && !link) {
+                alert("Хамгийн багадаа гарчиг, мэдээлэл, зураг эсвэл PDF файл оруулна уу.");
                 return;
             }
 
             const btn = document.getElementById("adminSubmitBtn");
             btn.disabled = true;
-            btn.textContent = (selectedImagePayload || selectedAttachmentPayload)
-                ? "⏳ Зураг/файл хуулж, нийтэлж байна..."
-                : "⏳ Хадгалж байна...";
             document.getElementById("adminStatusMsg").classList.add("hidden");
 
             try {
+                // Сонгосон бүх PDF болон файлуудыг ээлжээр хэсэгчлэн хуулна
+                const uploadedRefs = [];
+                for (let i = 0; i < selectedPostFiles.length; i++) {
+                    const f = selectedPostFiles[i];
+                    const ref = await uploadSingleFileChunked(f, (txt) => {
+                        btn.textContent = `⏳ Файл хуулж байна (${i + 1}/${selectedPostFiles.length}): ${txt}`;
+                    });
+                    uploadedRefs.push(ref);
+                }
+
+                btn.textContent = "⏳ Мэдээллийг хадгалж байна...";
                 const resp = await fetch(APPS_SCRIPT_URL, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1548,9 +1700,8 @@
                         link: link,
                         date: date,
                         author: window.__currentUser ? window.__currentUser.name : "Админ",
-                        imageFile: selectedImagePayload,
                         imageFallbackDataUrl: selectedImageFallback,
-                        attachmentFile: selectedAttachmentPayload
+                        fileUrlString: uploadedRefs.join(";;")
                     })
                 });
                 const res = await resp.json();
@@ -1560,13 +1711,14 @@
                     document.getElementById("postDescription").value = "";
                     document.getElementById("postLink").value = "";
                     clearAdminImage();
-                    clearAdminAttachment();
+                    selectedPostFiles = [];
+                    renderSelectedFilesList("post");
                     await loadAll(false);
                 } else {
                     showAdminStatus("❌ " + (res.message || "Алдаа гарлаа"), true);
                 }
             } catch (e) {
-                showAdminStatus("❌ Сүлжээний алдаа: " + e.message, true);
+                showAdminStatus("❌ Алдаа: " + e.message, true);
             } finally {
                 btn.disabled = false;
                 btn.textContent = "🚀 Нийтлэх ба Sheet-д хадгалах";
@@ -1642,3 +1794,4 @@
     </script>
 </body>
 </html>
+
